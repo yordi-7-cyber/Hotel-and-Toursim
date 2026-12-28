@@ -23,21 +23,6 @@ interface NavigationItem {
   anchor?: string;
 }
 
-const archiveMonths = (() => {
-  const months: string[] = [];
-  let year = 2026;
-  let month = 5;
-  while (year > 2015 || (year === 2015 && month >= 2)) {
-    months.push(new Date(year, month, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' }));
-    month -= 1;
-    if (month < 0) {
-      month = 11;
-      year -= 1;
-    }
-  }
-  return months;
-})();
-
 export function AppShell({
   children,
   onNavigate,
@@ -180,7 +165,7 @@ export function AppShell({
 
       <footer className="mt-auto border-t border-border bg-surface-sunken no-print">
         <div className="container-custom py-10">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8 sm:grid-cols-2">
             <section>
               <h2 className="editorial-title text-xl">CSSH · Haramaya University</h2>
               <p className="mt-3 text-sm leading-[1.7] text-text-secondary">
@@ -191,24 +176,22 @@ export function AppShell({
               <a href="https://www.haramaya.edu.et/" target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-text-secondary hover:text-primary-700">Haramaya University website</a>
             </section>
             <section>
-              <h3 className="mb-3 text-sm font-semibold">Student services &amp; resources</h3>
-              <ul className="space-y-2 text-sm text-text-secondary">
-                <li>Emergency contacts: Student Service</li>
-                <li>Campus Security · Health and Clinic · Maintenance</li>
-              </ul>
-              <button
-                type="button"
-                onClick={() => onNavigate?.('senior-docs')}
-                className="mt-3 text-sm text-text-secondary hover:text-primary-700"
-              >
-                Downloads
-              </button>
-            </section>
-            <section>
-              <label htmlFor="archive-month" className="mb-3 block text-sm font-semibold">Archives</label>
-              <select id="archive-month" className="input" defaultValue={archiveMonths[0]}>
-                {archiveMonths.map(month => <option key={month}>{month}</option>)}
-              </select>
+              <h3 className="mb-3 text-sm font-semibold">Department navigation</h3>
+              <nav aria-label="Footer department navigation">
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                  {navigation.map(item => (
+                    <li key={`footer-${item.name}-${item.anchor ?? item.page}`}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(item)}
+                        className="text-left text-text-secondary hover:text-primary-700"
+                      >
+                        {item.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </section>
           </div>
           <div className="mt-8 border-t border-border pt-5 text-center text-xs text-text-tertiary">
