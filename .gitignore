@@ -51,3 +51,6 @@ tmp/
 # Uploads (keep .gitkeep)
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Oversized local video
+frontend/public/media/misc-events/IMG_4021.MOV

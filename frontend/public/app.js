@@ -115,7 +115,6 @@ const documentAlbums = [
       { title: 'Campus Life', path: '/media/misc-events/photo_2026-12-26_14-56-14.jpg', type: 'image', framing: 'group' },
       { title: 'Campus Video 1', path: '/media/misc-events/IMG_4018.MOV', type: 'video' },
       { title: 'Campus Video 2', path: '/media/misc-events/IMG_4019.MOV', type: 'video' },
-      { title: 'Campus Video 3', path: '/media/misc-events/IMG_4021.MOV', type: 'video' },
       { title: 'Campus Photo (HEIC)', path: '/media/misc-events/IMG_0176.HEIC', type: 'file' }
     ]
   }
@@ -1592,8 +1591,7 @@ function loadMediaGallery() {
     
     // Videos
     { id: 30, title: 'Campus Video 1', description: 'Department activities footage', video: '/media/misc-events/IMG_4018.MOV', poster: '/media/campus-hero.png', type: 'video', category: 'Events & Holidays', folder: 'misc-events', date: '2026-12-20', framing: 'landscape' },
-    { id: 31, title: 'Campus Video 2', description: 'Student life showcase', video: '/media/misc-events/IMG_4019.MOV', poster: '/media/campus-hero.png', type: 'video', category: 'Events & Holidays', folder: 'misc-events', date: '2026-12-20', framing: 'landscape' },
-    { id: 32, title: 'Campus Video 3', description: 'Events and celebrations', video: '/media/misc-events/IMG_4021.MOV', poster: '/media/campus-hero.png', type: 'video', category: 'Events & Holidays', folder: 'misc-events', date: '2026-12-20', framing: 'landscape' }
+    { id: 31, title: 'Campus Video 2', description: 'Student life showcase', video: '/media/misc-events/IMG_4019.MOV', poster: '/media/campus-hero.png', type: 'video', category: 'Events & Holidays', folder: 'misc-events', date: '2026-12-20', framing: 'landscape' }
   ];
 
   const gallery = document.getElementById('mediaGallery');

@@ -97,7 +97,6 @@ const albumAssets: AlbumAsset[] = [
   { id: 'misc-photo-2026', title: 'Campus Life', path: '/media/misc-events/photo_2026-12-26_14-56-14.jpg', folder: 'Campus Events', type: 'image' },
   { id: 'misc-video-1', title: 'Campus Video 1', path: '/media/misc-events/IMG_4018.MOV', folder: 'Campus Events', type: 'video' },
   { id: 'misc-video-2', title: 'Campus Video 2', path: '/media/misc-events/IMG_4019.MOV', folder: 'Campus Events', type: 'video' },
-  { id: 'misc-video-3', title: 'Campus Video 3', path: '/media/misc-events/IMG_4021.MOV', folder: 'Campus Events', type: 'video' },
   { id: 'misc-heic', title: 'Campus Photo (HEIC)', path: '/media/misc-events/IMG_0176.HEIC', folder: 'Campus Events', type: 'file' },
 ];
 
