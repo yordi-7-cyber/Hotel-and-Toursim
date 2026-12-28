@@ -142,7 +142,7 @@ router.post(
   (req: AuthRequest, res, next) => saveUpload(req, res, next, 'senior_document'),
 );
 
-router.get('/senior-docs/photos', authenticate, async (_req, res, next) => {
+router.get('/senior-docs/photos', async (_req, res, next) => {
   try {
     const photos = await db
       .selectFrom('media_files as media')

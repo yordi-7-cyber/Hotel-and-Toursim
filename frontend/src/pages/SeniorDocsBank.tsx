@@ -172,7 +172,7 @@ export default function SeniorDocsBank() {
       const response = await api.get('/files/senior-docs/photos');
       if (response.data.success) setPhotos(response.data.data);
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      console.error('Unable to load uploaded Senior Documents Bank media; local albums remain available.', error);
     } finally {
       setLoading(false);
     }
