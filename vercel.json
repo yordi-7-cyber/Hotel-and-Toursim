@@ -1,6 +1,4 @@
 ﻿{
-"installCommand": "npm ci --include=optional && if [ \"$(uname -s)\" = \"Linux\" ]; then npm install --no-save @rollup/rollup-linux-x64-gnu; fi",
-"buildCommand": "npm run build",
 "rewrites": [
 { "source": "/(.*)", "destination": "/index.html" }
 ]
