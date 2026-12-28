@@ -1,0 +1,51 @@
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="emblemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#166534;stop-opacity:1">
+        <animate attributeName="stop-color" values="#166534;#14b8a6;#166534" dur="6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" style="stop-color:#14b8a6;stop-opacity:1">
+        <animate attributeName="stop-color" values="#14b8a6;#166534;#14b8a6" dur="6s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    
+    <clipPath id="circleClip">
+      <circle cx="24" cy="24" r="22"/>
+    </clipPath>
+  </defs>
+  
+  <!-- Outer ring with subtle rotation -->
+  <circle cx="24" cy="24" r="23" fill="none" stroke="url(#emblemGrad)" stroke-width="1.5" opacity="0.3">
+    <animateTransform
+      attributeName="transform"
+      type="rotate"
+      from="0 24 24"
+      to="360 24 24"
+      dur="60s"
+      repeatCount="indefinite"/>
+  </circle>
+  
+  <!-- Inner shield shape -->
+  <path d="M 24 6 L 36 12 L 36 24 Q 36 36 24 42 Q 12 36 12 24 L 12 12 Z" 
+        fill="url(#emblemGrad)" opacity="0.9"/>
+  
+  <!-- HU Letters -->
+  <g fill="white" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">
+    <text x="16" y="28" font-size="14">H</text>
+    <text x="27" y="28" font-size="14">U</text>
+  </g>
+  
+  <!-- Hospitality symbols (plate & key crossed) -->
+  <g stroke="white" stroke-width="1.5" fill="none" opacity="0.7">
+    <!-- Plate -->
+    <circle cx="24" cy="34" r="3"/>
+    <!-- Key -->
+    <path d="M 24 32 L 24 29 M 22 29 L 26 29"/>
+  </g>
+  
+  <!-- Subtle pulse -->
+  <circle cx="24" cy="24" r="22" fill="none" stroke="url(#emblemGrad)" stroke-width="0.5" opacity="0">
+    <animate attributeName="opacity" values="0;0.4;0" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="22;24;22" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</svg>
