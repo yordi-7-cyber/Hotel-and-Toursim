@@ -107,13 +107,13 @@ export function AppShell({
               <label className="sr-only" htmlFor="language-switcher">Language</label>
               <select
                 id="language-switcher"
-                data-no-translate
+                translate="no"
                 value={language}
                 onChange={event => {
                   const selected = languageOptions.find(option => option.value === event.target.value);
                   if (selected) setLanguage(selected.value);
                 }}
-                className="max-w-28 rounded-md border border-border bg-surface-elevated px-2 py-2 text-sm text-text-primary"
+                className="notranslate max-w-28 rounded-md border border-border bg-surface-elevated px-2 py-2 text-sm text-text-primary"
               >
                 {languageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>

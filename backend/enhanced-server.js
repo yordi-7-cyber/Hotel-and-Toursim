@@ -3,7 +3,6 @@ const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { handleTranslate } = require('./translate');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -300,8 +299,6 @@ app.post('/api/auth/register', (req, res) => {
     user: newUser
   });
 });
-
-app.post('/api/translate', handleTranslate);
 
 // Catch-all for undefined routes - return JSON, not HTML
 app.use((req, res) => {

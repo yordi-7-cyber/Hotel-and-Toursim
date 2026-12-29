@@ -1175,3 +1175,27 @@
     @apply shadow-none border border-gray-300;
   }
 }
+
+/* Google Translate drives page translation from our own language menu; hide its UI. */
+#google_translate_element,
+.goog-te-banner-frame,
+iframe.skiptranslate,
+.skiptranslate > iframe,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.goog-te-spinner-pos,
+[class^='VIpgJd-'][class*='-OEVmcd'],
+[class^='VIpgJd-'][class*='-aZ2wEe'] {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+  position: static !important;
+}
+
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}

@@ -1,47 +1,49 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import { AlertCircle, Loader2 } from 'lucide-react';
-import { autoTranslator } from '../i18n/autoTranslate';
+import { useEffect, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { applyPageLanguage } from '../i18n/googleTranslate';
 import { useTranslation } from '../hooks/useTranslation';
 import type { Language } from '../i18n/translations';
 
-const STATUS_LABELS: Record<Language, { translating: string; error: string }> = {
-  en: { translating: 'Translating…', error: 'Some text could not be translated' },
-  am: { translating: 'በመተርጎም ላይ…', error: 'አንዳንድ ጽሑፎች መተርጎም አልተቻለም' },
-  fr: { translating: 'Traduction en cours…', error: 'Certains textes n’ont pas pu être traduits' },
-  so: { translating: 'Waa la turjumayaa…', error: 'Qoraallada qaar lama turjumi karin' },
-  om: { translating: 'Hiikamaa jira…', error: 'Barreeffamni tokko tokko hin hiikamne' },
+const ERROR_LABELS: Record<Language, string> = {
+  en: 'Translation is unavailable right now. Check your connection.',
+  am: 'ትርጉም አሁን አይገኝም። ግንኙነትዎን ያረጋግጡ።',
+  fr: 'La traduction est indisponible. Vérifiez votre connexion.',
+  so: 'Turjumaaddu hadda lama heli karo. Hubi xiriirkaaga.',
+  om: 'Hiikkaan amma hin argamu. Walqunnamtii kee mirkaneessi.',
 };
 
 export function AutoTranslate() {
   const { language } = useTranslation();
-  const status = useSyncExternalStore(autoTranslator.subscribe, autoTranslator.getStatus, autoTranslator.getStatus);
+  const [failedLanguage, setFailedLanguage] = useState<Language | null>(null);
 
   useEffect(() => {
-    autoTranslator.start();
-    return () => autoTranslator.stop();
-  }, []);
-
-  useEffect(() => {
-    autoTranslator.setLanguage(language);
+    let cancelled = false;
+    setFailedLanguage(null);
+    applyPageLanguage(language).catch(() => {
+      if (!cancelled) setFailedLanguage(language);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [language]);
 
-  if (status === 'idle') return null;
+  useEffect(() => {
+    if (!failedLanguage) return;
+    const timer = window.setTimeout(() => setFailedLanguage(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [failedLanguage]);
 
-  const labels = STATUS_LABELS[language];
+  if (!failedLanguage) return null;
 
   return (
     <div
       role="status"
       aria-live="polite"
-      data-no-translate
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-md border border-border bg-surface-elevated px-3 py-2 text-sm text-text-secondary shadow-lg no-print"
+      translate="no"
+      className="notranslate fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-md border border-border bg-surface-elevated px-3 py-2 text-sm text-text-secondary shadow-lg no-print"
     >
-      {status === 'translating' ? (
-        <Loader2 className="h-4 w-4 animate-spin text-primary-600" aria-hidden="true" />
-      ) : (
-        <AlertCircle className="h-4 w-4 text-primary-600" aria-hidden="true" />
-      )}
-      <span>{status === 'translating' ? labels.translating : labels.error}</span>
+      <AlertCircle className="h-4 w-4 text-primary-600" aria-hidden="true" />
+      <span>{ERROR_LABELS[failedLanguage]}</span>
     </div>
   );
 }
