@@ -27,6 +27,7 @@ const upload = multer({
 const uploadedMedia = [];
 const uploadChunks = new Map();
 const curriculumPapers = [];
+const languageResources = [];
 
 // CORS configuration - must be before routes
 const corsOrigin = process.env.CORS_ORIGIN 
@@ -557,6 +558,66 @@ app.post('/api/auth/admin/users/:userId/verify', requireAdmin, (req, res) => {
   }
   student.verificationStatus = 'verified';
   res.json({ success: true, data: formatUser(student) });
+});
+
+app.get('/api/language-hub/resources', (req, res) => {
+  res.json({ success: true, data: languageResources });
+});
+
+app.post('/api/language-hub/resources', requireAdmin, upload.single('file'), (req, res) => {
+  const title = (req.body.title || '').trim();
+  if (!title) {
+    return res.status(400).json({ message: 'Title is required' });
+  }
+  const file = req.file;
+  const item = {
+    id: `lang-${Date.now()}`,
+    category: req.body.category || 'book',
+    language: req.body.language || 'en',
+    title,
+    notes: (req.body.notes || '').trim(),
+    resourceUrl: (req.body.resourceUrl || '').trim() || null,
+    filePath: file ? `data:${file.mimetype};base64,${file.buffer.toString('base64')}` : null,
+    filename: file ? file.originalname : null,
+    mimeType: file ? file.mimetype : null,
+    fileSize: file ? file.size : null,
+    isSample: req.body.isSample === 'true',
+    isVerified: req.body.isVerified !== 'false',
+    isActive: req.body.isActive !== 'false',
+  };
+  languageResources.unshift(item);
+  res.status(201).json({ success: true, data: item });
+});
+
+app.patch('/api/language-hub/resources/:id', requireAdmin, upload.single('file'), (req, res) => {
+  const item = languageResources.find(r => r.id === req.params.id);
+  if (!item) {
+    return res.status(404).json({ message: 'Resource not found' });
+  }
+  if (req.body.category) item.category = req.body.category;
+  if (req.body.language) item.language = req.body.language;
+  if (req.body.title !== undefined) item.title = req.body.title.trim();
+  if (req.body.notes !== undefined) item.notes = req.body.notes.trim();
+  if (req.body.resourceUrl !== undefined) item.resourceUrl = req.body.resourceUrl.trim() || null;
+  if (req.body.isSample !== undefined) item.isSample = req.body.isSample === 'true';
+  if (req.body.isVerified !== undefined) item.isVerified = req.body.isVerified !== 'false';
+  if (req.body.isActive !== undefined) item.isActive = req.body.isActive !== 'false';
+  if (req.file) {
+    item.filePath = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+    item.filename = req.file.originalname;
+    item.mimeType = req.file.mimetype;
+    item.fileSize = req.file.size;
+  }
+  res.json({ success: true, data: item });
+});
+
+app.delete('/api/language-hub/resources/:id', requireAdmin, (req, res) => {
+  const index = languageResources.findIndex(r => r.id === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ message: 'Resource not found' });
+  }
+  languageResources.splice(index, 1);
+  res.json({ success: true });
 });
 
 // Catch-all for undefined routes - return JSON, not HTML
