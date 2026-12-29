@@ -6,6 +6,7 @@ const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
+const { Pool } = require('pg');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -14,6 +15,75 @@ try {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 } catch {
   // Serverless environments may have a read-only filesystem outside /tmp
+}
+
+const pool = process.env.DATABASE_URL
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DATABASE_URL.includes('localhost') || process.env.DATABASE_URL.includes('127.0.0.1')
+        ? false
+        : { rejectUnauthorized: false },
+    })
+  : null;
+
+let dbInitPromise = null;
+async function ensureDb() {
+  if (!pool) return false;
+  if (!dbInitPromise) {
+    dbInitPromise = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS portal_users (
+          id SERIAL PRIMARY KEY,
+          email TEXT UNIQUE NOT NULL,
+          password_hash TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'student',
+          status TEXT NOT NULL DEFAULT 'pending',
+          verification_status TEXT NOT NULL DEFAULT 'pending',
+          full_name TEXT NOT NULL,
+          student_id TEXT,
+          registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS portal_media (
+          id TEXT PRIMARY KEY,
+          collection TEXT NOT NULL DEFAULT 'senior_docs',
+          title TEXT NOT NULL,
+          description TEXT DEFAULT '',
+          category TEXT DEFAULT '',
+          folder TEXT DEFAULT 'Uploaded Photos',
+          filename TEXT,
+          mime_type TEXT,
+          file_size INTEGER,
+          data_url TEXT,
+          meta JSONB DEFAULT '{}'::jsonb,
+          uploaded_by TEXT,
+          uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS portal_upload_chunks (
+          upload_id TEXT NOT NULL,
+          chunk_index INTEGER NOT NULL,
+          total_chunks INTEGER NOT NULL,
+          chunk_data BYTEA NOT NULL,
+          PRIMARY KEY (upload_id, chunk_index)
+        );
+      `);
+      await pool.query(
+        `INSERT INTO portal_users (email, password_hash, role, status, verification_status, full_name, student_id)
+         VALUES
+           ('admin@haramaya.edu.et', $1, 'admin', 'approved', 'verified', 'Department Administrator', NULL),
+           ('student@haramaya.edu.et', $2, 'student', 'approved', 'verified', 'Sample Student User', 'THM/001/2026')
+         ON CONFLICT (email) DO NOTHING`,
+        [
+          '$2a$10$u38MPggcP0LEHd3NYuyb1eYIdqszpqfq06kx7eDEtMNGuex5.fBSa',
+          '$2a$10$JqBrj63YjJsltVflDa5Ig.rbBwJGaE7Iu8KEcTDKRBWVCObBGEphW',
+        ]
+      );
+      return true;
+    })().catch((err) => {
+      dbInitPromise = null;
+      throw err;
+    });
+  }
+  return dbInitPromise;
 }
 
 const upload = multer({
@@ -247,7 +317,19 @@ app.get('/api/curriculum/:year', (req, res) => {
   }
 });
 
-// Mock auth endpoints with proper bcrypt validation
+// Mock auth endpoints with proper bcrypt validation + PostgreSQL persistence when DATABASE_URL is set
+const mapDbUser = (row) => row && ({
+  id: row.id,
+  email: row.email,
+  passwordHash: row.password_hash,
+  role: row.role,
+  status: row.status,
+  verificationStatus: row.verification_status,
+  fullName: row.full_name,
+  studentId: row.student_id,
+  registeredAt: row.registered_at ? new Date(row.registered_at).toISOString() : new Date().toISOString(),
+});
+
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -255,9 +337,14 @@ app.post('/api/auth/login', async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
     }
-    
-    // Find user
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    let user;
+    if (await ensureDb()) {
+      const result = await pool.query('SELECT * FROM portal_users WHERE LOWER(email) = LOWER($1) LIMIT 1', [email.trim()]);
+      user = mapDbUser(result.rows[0]);
+    } else {
+      user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    }
     
     if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' });
@@ -323,46 +410,67 @@ const formatUser = (user) => ({
 });
 
 app.post('/api/auth/register', async (req, res) => {
-  const { email, password, displayName, fullName, studentId } = req.body;
-  const resolvedName = (displayName || fullName || '').trim();
+  try {
+    const { email, password, displayName, fullName, studentId } = req.body;
+    const resolvedName = (displayName || fullName || '').trim();
 
-  if (!email || !password || !resolvedName) {
-    return res.status(400).json({ message: 'Email, password, and display name are required' });
-  }
+    if (!email || !password || !resolvedName) {
+      return res.status(400).json({ message: 'Email, password, and display name are required' });
+    }
 
-  // Check if user already exists
-  const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-  if (existingUser) {
-    return res.status(400).json({ message: 'User with this email already exists' });
-  }
+    const normalizedEmail = email.trim().toLowerCase();
+    const passwordHash = await bcrypt.hash(password, 10);
+    const resolvedStudentId = studentId || `THM/${Math.floor(Math.random() * 1000)}/2026`;
+    let newUser;
 
-  const passwordHash = await bcrypt.hash(password, 10);
-  const newUser = {
-    id: Date.now(),
-    email: email.trim().toLowerCase(),
-    passwordHash,
-    role: 'student',
-    status: 'pending',
-    verificationStatus: 'pending',
-    registeredAt: new Date().toISOString(),
-    name: resolvedName.split(' ')[0],
-    fullName: resolvedName,
-    studentId: studentId || `THM/${Math.floor(Math.random() * 1000)}/2026`
-  };
-  users.push(newUser);
+    if (await ensureDb()) {
+      const existing = await pool.query('SELECT id FROM portal_users WHERE LOWER(email) = LOWER($1) LIMIT 1', [normalizedEmail]);
+      if (existing.rows.length > 0) {
+        return res.status(400).json({ message: 'User with this email already exists' });
+      }
+      const inserted = await pool.query(
+        `INSERT INTO portal_users (email, password_hash, role, status, verification_status, full_name, student_id)
+         VALUES ($1, $2, 'student', 'pending', 'pending', $3, $4)
+         RETURNING *`,
+        [normalizedEmail, passwordHash, resolvedName, resolvedStudentId]
+      );
+      newUser = mapDbUser(inserted.rows[0]);
+    } else {
+      const existingUser = users.find(u => u.email.toLowerCase() === normalizedEmail);
+      if (existingUser) {
+        return res.status(400).json({ message: 'User with this email already exists' });
+      }
+      newUser = {
+        id: Date.now(),
+        email: normalizedEmail,
+        passwordHash,
+        role: 'student',
+        status: 'pending',
+        verificationStatus: 'pending',
+        registeredAt: new Date().toISOString(),
+        name: resolvedName.split(' ')[0],
+        fullName: resolvedName,
+        studentId: resolvedStudentId,
+      };
+      users.push(newUser);
+    }
 
-  res.status(201).json({
-    status: 'pending',
-    message: 'Your account is pending admin approval.',
-    data: {
+    res.status(201).json({
       status: 'pending',
       message: 'Your account is pending admin approval.',
-      user: formatUser(newUser),
-    },
-  });
+      data: {
+        status: 'pending',
+        message: 'Your account is pending admin approval.',
+        user: formatUser(newUser),
+      },
+    });
+  } catch (error) {
+    console.error('Register error:', error);
+    res.status(500).json({ message: 'Internal server error during registration' });
+  }
 });
 
-app.get('/api/auth/me', (req, res) => {
+app.get('/api/auth/me', async (req, res) => {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   if (!token) {
@@ -370,7 +478,13 @@ app.get('/api/auth/me', (req, res) => {
   }
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = users.find(u => u.id === decoded.id || u.email === decoded.email);
+    let user;
+    if (await ensureDb()) {
+      const result = await pool.query('SELECT * FROM portal_users WHERE id = $1 OR LOWER(email) = LOWER($2) LIMIT 1', [Number(decoded.id) || 0, decoded.email || '']);
+      user = mapDbUser(result.rows[0]);
+    } else {
+      user = users.find(u => u.id === decoded.id || u.email === decoded.email);
+    }
     if (!user) {
       return res.status(401).json({ message: 'User not found' });
     }
@@ -402,165 +516,311 @@ const requireAdmin = (req, res, next) => {
   }
 };
 
-app.get('/api/files/senior-docs/photos', (req, res) => {
-  res.json({ success: true, data: uploadedMedia });
+const mapDbMedia = (row) => ({
+  id: row.id,
+  title: row.title,
+  description: row.description || '',
+  category: row.category || '',
+  folder: row.folder || 'Uploaded Photos',
+  path: row.data_url,
+  mimeType: row.mime_type,
+  filename: row.filename,
+  uploadedBy: row.uploaded_by,
+  uploadedAt: row.uploaded_at ? new Date(row.uploaded_at).toISOString() : new Date().toISOString(),
 });
 
-app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), (req, res) => {
-  const file = req.file;
-  const title = (req.body.title || '').trim();
-  const description = (req.body.description || '').trim();
-  const category = (req.body.category || 'field_work').trim();
-
-  if (!file) {
-    return res.status(400).json({ message: 'Please choose a file to upload' });
+app.get('/api/files/senior-docs/photos', async (req, res) => {
+  try {
+    if (await ensureDb()) {
+      const result = await pool.query("SELECT * FROM portal_media WHERE collection = 'senior_docs' ORDER BY uploaded_at DESC");
+      return res.json({ success: true, data: result.rows.map(mapDbMedia) });
+    }
+    res.json({ success: true, data: uploadedMedia });
+  } catch (err) {
+    console.error('List photos error:', err);
+    res.status(500).json({ message: 'Failed to load media' });
   }
-  if (!title) {
-    return res.status(400).json({ message: 'Title is required' });
-  }
-
-  const item = {
-    id: `media-${Date.now()}`,
-    title,
-    description,
-    category,
-    folder: category === 'academic' ? 'Academic' : category === 'events' ? 'Events' : 'Uploaded Photos',
-    path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
-    mimeType: file.mimetype,
-    filename: file.originalname,
-    uploadedBy: req.user.email,
-    uploadedAt: new Date().toISOString(),
-  };
-
-  uploadedMedia.unshift(item);
-  res.status(201).json({ success: true, message: 'File uploaded successfully', file: item, data: item });
 });
 
-app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chunk'), (req, res) => {
-  const { uploadId, chunkIndex, totalChunks, filename, mimeType, title, description, category } = req.body;
-  const idx = Number(chunkIndex);
-  const total = Number(totalChunks);
+app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), async (req, res) => {
+  try {
+    const file = req.file;
+    const title = (req.body.title || '').trim();
+    const description = (req.body.description || '').trim();
+    const category = (req.body.category || 'field_work').trim();
 
-  if (!uploadId || !req.file || Number.isNaN(idx) || Number.isNaN(total) || total < 1) {
-    return res.status(400).json({ message: 'Invalid upload chunk payload' });
+    if (!file) {
+      return res.status(400).json({ message: 'Please choose a file to upload' });
+    }
+    if (!title) {
+      return res.status(400).json({ message: 'Title is required' });
+    }
+
+    const item = {
+      id: `media-${Date.now()}`,
+      title,
+      description,
+      category,
+      folder: category === 'academic' ? 'Academic' : category === 'events' ? 'Events' : 'Uploaded Photos',
+      path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
+      mimeType: file.mimetype,
+      filename: file.originalname,
+      uploadedBy: req.user.email,
+      uploadedAt: new Date().toISOString(),
+    };
+
+    if (await ensureDb()) {
+      await pool.query(
+        `INSERT INTO portal_media (id, collection, title, description, category, folder, filename, mime_type, file_size, data_url, uploaded_by, uploaded_at)
+         VALUES ($1, 'senior_docs', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [item.id, item.title, item.description, item.category, item.folder, item.filename, item.mimeType, file.size, item.path, item.uploadedBy, item.uploadedAt]
+      );
+    } else {
+      uploadedMedia.unshift(item);
+    }
+    res.status(201).json({ success: true, message: 'File uploaded successfully', file: item, data: item });
+  } catch (err) {
+    console.error('Upload error:', err);
+    res.status(500).json({ message: 'Failed to upload file' });
   }
-
-  let entry = uploadChunks.get(uploadId);
-  if (!entry) {
-    entry = { chunks: new Array(total), received: 0 };
-    uploadChunks.set(uploadId, entry);
-  }
-  entry.chunks[idx] = req.file.buffer;
-  entry.received += 1;
-
-  if (entry.received < total) {
-    return res.json({ success: true, complete: false, received: entry.received, total });
-  }
-
-  uploadChunks.delete(uploadId);
-  const fullBuffer = Buffer.concat(entry.chunks);
-  const resolvedTitle = (title || filename || 'Uploaded Media').trim();
-  const resolvedCategory = (category || 'field_work').trim();
-  const resolvedMime = mimeType || req.file.mimetype || 'application/octet-stream';
-
-  const item = {
-    id: `media-${Date.now()}`,
-    title: resolvedTitle,
-    description: (description || '').trim(),
-    category: resolvedCategory,
-    folder: resolvedCategory === 'academic' ? 'Academic' : resolvedCategory === 'events' ? 'Events' : 'Uploaded Photos',
-    path: `data:${resolvedMime};base64,${fullBuffer.toString('base64')}`,
-    mimeType: resolvedMime,
-    filename: filename || 'upload',
-    uploadedBy: req.user.email,
-    uploadedAt: new Date().toISOString(),
-  };
-
-  uploadedMedia.unshift(item);
-  res.status(201).json({ success: true, complete: true, message: 'File uploaded successfully', file: item, data: item });
 });
 
-app.patch('/api/files/media/:photoId', requireAdmin, (req, res) => {
-  const item = uploadedMedia.find(m => m.id === req.params.photoId);
-  if (!item) {
-    return res.status(404).json({ message: 'Media item not found' });
+app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chunk'), async (req, res) => {
+  try {
+    const { uploadId, chunkIndex, totalChunks, filename, mimeType, title, description, category } = req.body;
+    const idx = Number(chunkIndex);
+    const total = Number(totalChunks);
+
+    if (!uploadId || !req.file || Number.isNaN(idx) || Number.isNaN(total) || total < 1) {
+      return res.status(400).json({ message: 'Invalid upload chunk payload' });
+    }
+
+    let fullBuffer = null;
+    if (await ensureDb()) {
+      await pool.query(
+        `INSERT INTO portal_upload_chunks (upload_id, chunk_index, total_chunks, chunk_data)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (upload_id, chunk_index) DO UPDATE SET chunk_data = EXCLUDED.chunk_data`,
+        [uploadId, idx, total, req.file.buffer]
+      );
+      const countRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM portal_upload_chunks WHERE upload_id = $1', [uploadId]);
+      const received = countRes.rows[0].cnt;
+      if (received < total) {
+        return res.json({ success: true, complete: false, received, total });
+      }
+      const chunksRes = await pool.query('SELECT chunk_data FROM portal_upload_chunks WHERE upload_id = $1 ORDER BY chunk_index ASC', [uploadId]);
+      fullBuffer = Buffer.concat(chunksRes.rows.map(r => r.chunk_data));
+      await pool.query('DELETE FROM portal_upload_chunks WHERE upload_id = $1', [uploadId]);
+    } else {
+      let entry = uploadChunks.get(uploadId);
+      if (!entry) {
+        entry = { chunks: new Array(total), received: 0 };
+        uploadChunks.set(uploadId, entry);
+      }
+      entry.chunks[idx] = req.file.buffer;
+      entry.received += 1;
+
+      if (entry.received < total) {
+        return res.json({ success: true, complete: false, received: entry.received, total });
+      }
+      uploadChunks.delete(uploadId);
+      fullBuffer = Buffer.concat(entry.chunks);
+    }
+
+    const resolvedTitle = (title || filename || 'Uploaded Media').trim();
+    const resolvedCategory = (category || 'field_work').trim();
+    const resolvedMime = mimeType || req.file.mimetype || 'application/octet-stream';
+
+    const item = {
+      id: `media-${Date.now()}`,
+      title: resolvedTitle,
+      description: (description || '').trim(),
+      category: resolvedCategory,
+      folder: resolvedCategory === 'academic' ? 'Academic' : resolvedCategory === 'events' ? 'Events' : 'Uploaded Photos',
+      path: `data:${resolvedMime};base64,${fullBuffer.toString('base64')}`,
+      mimeType: resolvedMime,
+      filename: filename || 'upload',
+      uploadedBy: req.user.email,
+      uploadedAt: new Date().toISOString(),
+    };
+
+    if (await ensureDb()) {
+      await pool.query(
+        `INSERT INTO portal_media (id, collection, title, description, category, folder, filename, mime_type, file_size, data_url, uploaded_by, uploaded_at)
+         VALUES ($1, 'senior_docs', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [item.id, item.title, item.description, item.category, item.folder, item.filename, item.mimeType, fullBuffer.length, item.path, item.uploadedBy, item.uploadedAt]
+      );
+    } else {
+      uploadedMedia.unshift(item);
+    }
+    res.status(201).json({ success: true, complete: true, message: 'File uploaded successfully', file: item, data: item });
+  } catch (err) {
+    console.error('Chunk upload error:', err);
+    res.status(500).json({ message: 'Failed to process upload chunk' });
   }
-  const folder = (req.body.folder || '').trim();
-  if (!folder) {
-    return res.status(400).json({ message: 'Folder name is required' });
-  }
-  item.folder = folder;
-  res.json({ success: true, data: item });
 });
 
-app.delete('/api/files/media/:photoId', requireAdmin, (req, res) => {
-  const index = uploadedMedia.findIndex(m => m.id === req.params.photoId);
-  if (index === -1) {
-    return res.status(404).json({ message: 'Media item not found' });
+app.patch('/api/files/media/:photoId', requireAdmin, async (req, res) => {
+  try {
+    const folder = (req.body.folder || '').trim();
+    if (!folder) {
+      return res.status(400).json({ message: 'Folder name is required' });
+    }
+    if (await ensureDb()) {
+      const updated = await pool.query('UPDATE portal_media SET folder = $1 WHERE id = $2 RETURNING *', [folder, req.params.photoId]);
+      if (updated.rows.length === 0) return res.status(404).json({ message: 'Media item not found' });
+      return res.json({ success: true, data: mapDbMedia(updated.rows[0]) });
+    }
+    const item = uploadedMedia.find(m => m.id === req.params.photoId);
+    if (!item) return res.status(404).json({ message: 'Media item not found' });
+    item.folder = folder;
+    res.json({ success: true, data: item });
+  } catch (err) {
+    console.error('Update folder error:', err);
+    res.status(500).json({ message: 'Failed to update folder' });
   }
-  uploadedMedia.splice(index, 1);
-  res.json({ success: true });
 });
 
-app.get('/api/files/curriculum/papers', (req, res) => {
-  res.json({ success: true, data: curriculumPapers });
-});
-
-app.post('/api/files/curriculum/papers/upload', requireAdmin, upload.single('pdf'), (req, res) => {
-  const file = req.file;
-  if (!file) {
-    return res.status(400).json({ message: 'Please choose a PDF file to upload' });
+app.delete('/api/files/media/:photoId', requireAdmin, async (req, res) => {
+  try {
+    if (await ensureDb()) {
+      const deleted = await pool.query('DELETE FROM portal_media WHERE id = $1 RETURNING id', [req.params.photoId]);
+      if (deleted.rows.length === 0) return res.status(404).json({ message: 'Media item not found' });
+      return res.json({ success: true });
+    }
+    const index = uploadedMedia.findIndex(m => m.id === req.params.photoId);
+    if (index === -1) return res.status(404).json({ message: 'Media item not found' });
+    uploadedMedia.splice(index, 1);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete media error:', err);
+    res.status(500).json({ message: 'Failed to delete media' });
   }
-  const title = (req.body.title || file.originalname || 'Semester Paper').trim();
-  const description = (req.body.description || '').trim();
-  const category = (req.body.category || '').trim();
-
-  const paper = {
-    id: `paper-${Date.now()}`,
-    title,
-    description,
-    category,
-    filename: file.originalname,
-    path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
-    uploadedBy: req.user.email,
-    uploadedAt: new Date().toISOString(),
-  };
-
-  curriculumPapers.unshift(paper);
-  res.status(201).json({ success: true, data: paper });
 });
 
-const listPendingUsers = (req, res) => {
-  const pending = users
-    .filter(u => u.verificationStatus === 'pending' || u.status === 'pending')
-    .map(u => ({
-      userId: String(u.id),
-      email: u.email,
-      displayName: u.fullName || u.name || u.email,
-      verificationStatus: u.verificationStatus || 'pending',
-      registeredAt: u.registeredAt || new Date().toISOString(),
-    }));
-  res.json({ success: true, data: pending });
+app.get('/api/files/curriculum/papers', async (req, res) => {
+  try {
+    if (await ensureDb()) {
+      const result = await pool.query("SELECT * FROM portal_media WHERE collection = 'curriculum_paper' ORDER BY uploaded_at DESC");
+      return res.json({ success: true, data: result.rows.map(mapDbMedia) });
+    }
+    res.json({ success: true, data: curriculumPapers });
+  } catch (err) {
+    console.error('List papers error:', err);
+    res.status(500).json({ message: 'Failed to load curriculum papers' });
+  }
+});
+
+app.post('/api/files/curriculum/papers/upload', requireAdmin, upload.single('pdf'), async (req, res) => {
+  try {
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ message: 'Please choose a PDF file to upload' });
+    }
+    const title = (req.body.title || file.originalname || 'Semester Paper').trim();
+    const description = (req.body.description || '').trim();
+    const category = (req.body.category || '').trim();
+
+    const paper = {
+      id: `paper-${Date.now()}`,
+      title,
+      description,
+      category,
+      filename: file.originalname,
+      path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
+      uploadedBy: req.user.email,
+      uploadedAt: new Date().toISOString(),
+    };
+
+    if (await ensureDb()) {
+      await pool.query(
+        `INSERT INTO portal_media (id, collection, title, description, category, folder, filename, mime_type, file_size, data_url, uploaded_by, uploaded_at)
+         VALUES ($1, 'curriculum_paper', $2, $3, $4, 'Curriculum', $5, $6, $7, $8, $9, $10)`,
+        [paper.id, paper.title, paper.description, paper.category, paper.filename, file.mimetype, file.size, paper.path, paper.uploadedBy, paper.uploadedAt]
+      );
+    } else {
+      curriculumPapers.unshift(paper);
+    }
+    res.status(201).json({ success: true, message: 'Paper uploaded successfully', file: paper, data: paper });
+  } catch (err) {
+    console.error('Paper upload error:', err);
+    res.status(500).json({ message: 'Failed to upload paper' });
+  }
+});
+
+const listPendingUsers = async (req, res) => {
+  try {
+    if (await ensureDb()) {
+      const result = await pool.query(
+        "SELECT id, email, full_name, verification_status, registered_at FROM portal_users WHERE verification_status = 'pending' OR status = 'pending' ORDER BY registered_at DESC"
+      );
+      return res.json({
+        success: true,
+        data: result.rows.map(u => ({
+          userId: String(u.id),
+          email: u.email,
+          displayName: u.full_name || u.email,
+          verificationStatus: u.verification_status || 'pending',
+          registeredAt: u.registered_at ? new Date(u.registered_at).toISOString() : new Date().toISOString(),
+        })),
+      });
+    }
+    const pending = users
+      .filter(u => u.verificationStatus === 'pending' || u.status === 'pending')
+      .map(u => ({
+        userId: String(u.id),
+        email: u.email,
+        displayName: u.fullName || u.name || u.email,
+        verificationStatus: u.verificationStatus || 'pending',
+        registeredAt: u.registeredAt || new Date().toISOString(),
+      }));
+    res.json({ success: true, data: pending });
+  } catch (err) {
+    console.error('Pending users error:', err);
+    res.status(500).json({ message: 'Failed to load pending users' });
+  }
 };
 
-const approveUserHandler = (req, res) => {
-  const student = users.find(u => String(u.id) === String(req.params.userId));
-  if (!student) {
-    return res.status(404).json({ message: 'Student not found' });
+const approveUserHandler = async (req, res) => {
+  try {
+    if (await ensureDb()) {
+      const updated = await pool.query(
+        "UPDATE portal_users SET verification_status = 'verified', status = 'approved' WHERE id = $1 RETURNING *",
+        [Number(req.params.userId) || 0]
+      );
+      if (updated.rows.length === 0) return res.status(404).json({ message: 'Student not found' });
+      return res.json({ success: true, message: 'Student approved', data: formatUser(mapDbUser(updated.rows[0])) });
+    }
+    const student = users.find(u => String(u.id) === String(req.params.userId));
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    student.verificationStatus = 'verified';
+    student.status = 'approved';
+    res.json({ success: true, message: 'Student approved', data: formatUser(student) });
+  } catch (err) {
+    console.error('Approve user error:', err);
+    res.status(500).json({ message: 'Failed to approve student' });
   }
-  student.verificationStatus = 'verified';
-  student.status = 'approved';
-  res.json({ success: true, message: 'Student approved', data: formatUser(student) });
 };
 
-const rejectUserHandler = (req, res) => {
-  const student = users.find(u => String(u.id) === String(req.params.userId));
-  if (!student) {
-    return res.status(404).json({ message: 'Student not found' });
+const rejectUserHandler = async (req, res) => {
+  try {
+    if (await ensureDb()) {
+      const updated = await pool.query(
+        "UPDATE portal_users SET verification_status = 'rejected', status = 'rejected' WHERE id = $1 RETURNING *",
+        [Number(req.params.userId) || 0]
+      );
+      if (updated.rows.length === 0) return res.status(404).json({ message: 'Student not found' });
+      return res.json({ success: true, message: 'Student rejected', data: formatUser(mapDbUser(updated.rows[0])) });
+    }
+    const student = users.find(u => String(u.id) === String(req.params.userId));
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    student.verificationStatus = 'rejected';
+    student.status = 'rejected';
+    res.json({ success: true, message: 'Student rejected', data: formatUser(student) });
+  } catch (err) {
+    console.error('Reject user error:', err);
+    res.status(500).json({ message: 'Failed to reject student' });
   }
-  student.verificationStatus = 'rejected';
-  student.status = 'rejected';
-  res.json({ success: true, message: 'Student rejected', data: formatUser(student) });
 };
 
 app.get('/api/auth/admin/pending-verifications', requireAdmin, listPendingUsers);
