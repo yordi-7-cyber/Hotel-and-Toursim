@@ -782,44 +782,6 @@ const translations = {
     previous: 'السابق',
     download: 'تحميل',
     view: 'عرض'
-  }
-};
-    signIn: 'Sign In',
-    userSignIn: 'Student Sign In',
-    students: 'Active Students',
-    resources: 'Learning Resources',
-    partners: 'Industry Partners',
-    sites: 'Internship Sites',
-    languageHub: 'Language Hub',
-    languageDesc: 'Master English and French hospitality phrases',
-    seniorDocs: 'Senior Documents Bank',
-    seniorDesc: 'Industry SOPs, templates, and contributions',
-    vlogNews: 'Vlog & News',
-    vlogDesc: 'Behind-the-scenes and department updates',
-    learnMore: 'Learn More',
-    footer: '© 2026 Haramaya University Tourism & Hospitality Platform',
-    email: 'Email',
-    password: 'Password',
-    cancel: 'Cancel',
-    login: 'Login',
-    logout: 'Logout',
-    loading: 'Loading...',
-    signingIn: 'Signing in...',
-    // Error messages
-    invalidCredentials: 'Invalid email or password',
-    networkError: 'Network error - please check your connection',
-    requestTimeout: 'Request timeout - server may be waking up. Please try again.',
-    serverError: 'Server error - please try again later',
-    requiredFields: 'Please fill in all required fields',
-    // Navigation
-    home: 'Home',
-    calendar: 'Calendar',
-    internships: 'Internships',
-    curriculum: 'Curriculum',
-    media: 'Media',
-    freshmanGuide: 'Freshman Guide',
-    // Document title
-    pageTitle: 'Haramaya University - Tourism & Hospitality Management'
   },
   fr: {
     welcome: 'Bienvenue au Tourisme et Gestion Hôtelière',
