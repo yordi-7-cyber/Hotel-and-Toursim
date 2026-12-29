@@ -179,10 +179,10 @@ async function initDB() {
     await db.query(`
       INSERT INTO department_config (config_key, config_value, description) VALUES
       ('dept_founding_year', '2015', 'Year department was established'),
-      ('dept_name', 'Department of Tourism & Hospitality Management', 'Full department name'),
+      ('dept_name', 'Department of Tourism and Hotel Management', 'Full department name'),
       ('dept_typical_intake', '120', 'Annual student intake'),
       ('dept_total_students', '450', 'Current total enrollment'),
-      ('dept_vision', 'To be a leading center of excellence in tourism and hospitality education in Ethiopia', 'Vision statement')
+      ('dept_vision', 'To be a leading center of excellence in tourism and hotel management education in Ethiopia', 'Vision statement')
       ON CONFLICT (config_key) DO NOTHING
     `);
     

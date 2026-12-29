@@ -91,7 +91,7 @@ export default function FreshmanGuide() {
             <div className="mt-7 space-y-4">
               <ScrollReveal delay={150}>
                 <p className="freshman-letter">
-                  Welcome to Haramaya University and to a community ready to help you find your place in tourism and hospitality. Your first year is a beginning: a chance to build confidence, curiosity, and the habits that will carry you through a rewarding academic journey.
+                  Welcome to Haramaya University and to a community ready to help you find your place in tourism and hotel management. Your first year is a beginning: a chance to build confidence, curiosity, and the habits that will carry you through a rewarding academic journey.
                 </p>
               </ScrollReveal>
               <ScrollReveal delay={300}>

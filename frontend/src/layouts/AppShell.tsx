@@ -3,6 +3,7 @@ import { Menu, X, LogIn, LogOut } from 'lucide-react';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { AuthModal } from '../components/AuthModal';
 import { ToastContainer } from '../components/Toast';
+import { AutoTranslate } from '../components/AutoTranslate';
 import { languageOptions, useTranslation } from '../hooks/useTranslation';
 import { useAuthStore } from '../stores/authStore';
 
@@ -93,7 +94,7 @@ export function AppShell({
                 }}
               />
               <div className="hidden 2xl:block">
-                <h1 className="text-sm font-bold leading-tight text-text-primary">Tourism &amp; Hospitality</h1>
+                <h1 className="text-sm font-bold leading-tight text-text-primary">Tourism and Hotel Management</h1>
                 <p className="text-xs text-text-tertiary">Haramaya University · CSSH</p>
               </div>
             </div>
@@ -106,6 +107,7 @@ export function AppShell({
               <label className="sr-only" htmlFor="language-switcher">Language</label>
               <select
                 id="language-switcher"
+                data-no-translate
                 value={language}
                 onChange={event => {
                   const selected = languageOptions.find(option => option.value === event.target.value);
@@ -214,6 +216,7 @@ export function AppShell({
         adminOnly={adminLoginMode}
       />
       <ToastContainer />
+      <AutoTranslate />
     </div>
   );
 }

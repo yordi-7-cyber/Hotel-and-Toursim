@@ -1435,7 +1435,7 @@ function getLandingPage() {
               </div>
               
               <h3 class="editorial-title" style="font-size: 1.5rem; margin-bottom: 1rem; color: rgb(var(--primary-700));">Background of the Program</h3>
-              <p style="font-size: 1.0625rem; line-height: 1.7; color: rgb(var(--text-secondary)); margin-bottom: 1.5rem;">The Tourism and Hospitality Management program was launched in 2014/2015 at Haramaya University to address Ethiopia's growing need for skilled professionals in the tourism and hospitality sector. Our program combines theoretical foundations with practical training in front-office operations, housekeeping management, food & beverage service, and sustainable tourism practices.</p>
+              <p style="font-size: 1.0625rem; line-height: 1.7; color: rgb(var(--text-secondary)); margin-bottom: 1.5rem;">The Tourism and Hotel Management program was launched in 2014/2015 at Haramaya University to address Ethiopia's growing need for skilled professionals in the tourism and hotel management sector. Our program combines theoretical foundations with practical training in front-office operations, housekeeping management, food & beverage service, and sustainable tourism practices.</p>
               
               <h3 class="editorial-title" style="font-size: 1.5rem; margin-bottom: 1rem; color: rgb(var(--primary-700));">Rationale of the Program</h3>
               <p style="font-size: 1.0625rem; line-height: 1.7; color: rgb(var(--text-secondary));">Ethiopia's tourism sector contributes significantly to national GDP with UNESCO World Heritage Sites, diverse ecosystems, and rich cultural traditions. However, the industry faces a critical shortage of professionally trained managers who can deliver world-class service while preserving authentic Ethiopian hospitality. Our program bridges this gap through industry partnerships, mandatory internships, and hands-on training.</p>
@@ -1628,13 +1628,13 @@ function getFreshmanGuidePage() {
     <div style="max-width: 1200px;">
       <div style="margin-bottom: 3rem;">
         <h1 style="font-size: 2.5rem; margin-bottom: 1rem; font-family: 'Inter', sans-serif;">Freshman Guide</h1>
-        <p style="font-size: 1.125rem; color: rgb(var(--text-tertiary)); font-family: 'Inter', sans-serif;">Everything you need to know before joining Tourism & Hospitality Management</p>
+        <p style="font-size: 1.125rem; color: rgb(var(--text-tertiary)); font-family: 'Inter', sans-serif;">Everything you need to know before joining Tourism and Hotel Management</p>
       </div>
       
       <div style="display: grid; gap: 2rem;">
         <div class="card" style="padding: 2.5rem;">
           <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 1.5rem; color: rgb(var(--primary-700)); font-family: 'Inter', sans-serif;">Program Overview</h2>
-          <p style="line-height: 1.8; color: rgb(var(--text-secondary)); margin-bottom: 1rem; font-family: 'Inter', sans-serif;">The Tourism and Hospitality Management program at Haramaya University prepares students for leadership roles in Ethiopia's rapidly growing tourism sector through a 4-year Bachelor of Arts degree combining academic theory with hands-on industry training.</p>
+          <p style="line-height: 1.8; color: rgb(var(--text-secondary)); margin-bottom: 1rem; font-family: 'Inter', sans-serif;">The Tourism and Hotel Management program at Haramaya University prepares students for leadership roles in Ethiopia's rapidly growing tourism sector through a 4-year Bachelor of Arts degree combining academic theory with hands-on industry training.</p>
           <p style="line-height: 1.8; color: rgb(var(--text-secondary)); font-family: 'Inter', sans-serif;">Graduates work in hotels, tour operations, event management, eco-tourism, and heritage conservation across Ethiopia and internationally.</p>
         </div>
         
@@ -1666,7 +1666,7 @@ function getFreshmanGuidePage() {
             ${[
               { q: 'What languages do I need?', a: 'English is required. French is taught from Year 2. Knowledge of Amharic or Oromiffa is advantageous.' },
               { q: 'Are internships mandatory?', a: 'Yes. Mandatory industry internships in Year 3 and Year 4 with partner hotels and tourism sites.' },
-              { q: 'What is the program duration?', a: 'Bachelor of Arts in Tourism & Hospitality Management is a 4-year program (8 semesters).' },
+              { q: 'What is the program duration?', a: 'Bachelor of Arts in Tourism and Hotel Management is a 4-year program (8 semesters).' },
               { q: 'What are admission requirements?', a: 'Ethiopian School Leaving Certificate with Ministry of Education requirements, or equivalent international qualification, plus English proficiency.' }
             ].map(faq => `
               <div>
@@ -1700,7 +1700,7 @@ function getDepartmentPage() {
           <div style="flex: 1; min-width: 320px;">
             <h3 style="font-size: 1.75rem; margin-bottom: 0.5rem; color: rgb(var(--primary-600));">Dr. [Full Name Here]</h3>
             <p style="font-size: 1.125rem; color: rgb(var(--text-secondary)); margin-bottom: 1.5rem; font-weight: 500;">Head of Department</p>
-            <p style="font-size: 1rem; color: rgb(var(--text-tertiary)); line-height: 1.7; margin-bottom: 1.5rem;">Leading the Tourism & Hospitality Management Department with over 15 years of experience in hospitality education and industry partnerships. Passionate about developing Ethiopia's next generation of tourism professionals through innovative curriculum and strong connections with leading hotels and eco-tourism sites.</p>
+            <p style="font-size: 1rem; color: rgb(var(--text-tertiary)); line-height: 1.7; margin-bottom: 1.5rem;">Leading the Tourism and Hotel Management Department with over 15 years of experience in hospitality education and industry partnerships. Passionate about developing Ethiopia's next generation of tourism professionals through innovative curriculum and strong connections with leading hotels and eco-tourism sites.</p>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: rgba(var(--primary-500), 0.05); border-radius: 0.5rem;">
               <div>
                 <div style="font-size: 0.75rem; color: rgb(var(--text-muted)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Office</div>
@@ -2524,7 +2524,7 @@ function getCurriculumPage() {
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
         <div>
           <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Course Curriculum</h1>
-          <p style="color: rgb(var(--text-tertiary));">Department of Tourism & Hospitality Management - 4-Year Program</p>
+          <p style="color: rgb(var(--text-tertiary));">Department of Tourism and Hotel Management - 4-Year Program</p>
         </div>
         <button onclick="window.print()" class="btn btn-secondary" style="display: flex; align-items: center; gap: 0.5rem;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>

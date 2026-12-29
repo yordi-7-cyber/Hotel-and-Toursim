@@ -306,10 +306,10 @@ async function seed() {
     // Seed department configuration
     const deptConfig = [
       { config_key: 'dept_founding_year', config_value: '2015', description: 'Year the department was established' },
-      { config_key: 'dept_name', config_value: 'Department of Tourism & Hospitality Management', description: 'Full department name' },
+      { config_key: 'dept_name', config_value: 'Department of Tourism and Hotel Management', description: 'Full department name' },
       { config_key: 'dept_typical_intake', config_value: '120', description: 'Typical annual student intake' },
       { config_key: 'dept_total_students', config_value: '450', description: 'Current total student enrollment' },
-      { config_key: 'dept_vision', config_value: 'To be a leading center of excellence in tourism and hospitality education in Ethiopia', description: 'Department vision statement' },
+      { config_key: 'dept_vision', config_value: 'To be a leading center of excellence in tourism and hotel management education in Ethiopia', description: 'Department vision statement' },
     ];
     
     for (const config of deptConfig) {

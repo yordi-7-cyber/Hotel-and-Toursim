@@ -25,7 +25,7 @@ export const departmentLeadership: Person[] = [
     name: 'Dr. [Full Name Here]',
     title: 'Head of Department',
     role: 'head',
-    bio: 'Leading the Tourism & Hospitality Management Department with over 15 years of experience in hospitality education and industry partnerships. Passionate about developing Ethiopia\'s next generation of tourism professionals.',
+    bio: 'Leading the Tourism and Hotel Management Department with over 15 years of experience in hospitality education and industry partnerships. Passionate about developing Ethiopia\'s next generation of tourism professionals.',
     office: 'Building 3, Room 205',
     hours: 'Monday-Friday, 9:00 AM - 12:00 PM',
     email: 'dept.head@haramaya.edu',
