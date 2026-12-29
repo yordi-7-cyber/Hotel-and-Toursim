@@ -48,6 +48,27 @@ export interface Translations {
     alreadyHaveAccount: string;
     dontHaveAccount: string;
     or: string;
+    pendingApprovalTitle: string;
+    pendingApprovalNotice: string;
+  };
+  admin: {
+    pendingUsers: string;
+    loadingPendingUsers: string;
+    noPendingUsers: string;
+    approve: string;
+    approving: string;
+    reject: string;
+    rejecting: string;
+    approvedSuccess: string;
+    rejectedSuccess: string;
+  };
+  upload: {
+    chooseFile: string;
+    uploading: string;
+    anyFileHint: string;
+    titleRequired: string;
+    tooLarge: string;
+    success: string;
   };
   // Common
   common: {
@@ -146,6 +167,27 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
       alreadyHaveAccount: 'Already have an account?',
       dontHaveAccount: "Don't have an account?",
       or: 'or',
+      pendingApprovalTitle: 'Pending Admin Approval',
+      pendingApprovalNotice: 'Your account has been created and is pending administrator approval. You will be able to sign in once approved.',
+    },
+    admin: {
+      pendingUsers: 'Pending Users',
+      loadingPendingUsers: 'Loading pending users...',
+      noPendingUsers: 'No students are awaiting approval.',
+      approve: 'Approve',
+      approving: 'Approving...',
+      reject: 'Reject',
+      rejecting: 'Rejecting...',
+      approvedSuccess: 'Student approved.',
+      rejectedSuccess: 'Student rejected.',
+    },
+    upload: {
+      chooseFile: 'Choose File',
+      uploading: 'Uploading...',
+      anyFileHint: 'Any file type accepted; max 50MB',
+      titleRequired: 'Please enter a title',
+      tooLarge: 'File size must be less than 50MB',
+      success: 'File uploaded successfully',
     },
     common: {
       loading: 'Loading...',
@@ -310,7 +352,32 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
       degreeHeading: 'የዲግሪ መመደቢያ',
       studentMentors: 'የተማሪ አማካሪዎች',
     },
-    auth: { signIn: 'ግባ' },
+    auth: {
+      signIn: 'ግባ',
+      signUp: 'ተመዝገብ',
+      signOut: 'ውጣ',
+      pendingApprovalTitle: 'የአስተዳዳሪ ፈቃድ በመጠባበቅ ላይ',
+      pendingApprovalNotice: 'መለያዎ ተፈጥሯል እና የአስተዳዳሪ ፈቃድ በመጠባበቅ ላይ ነው። ከተፈቀደ በኋላ መግባት ይችላሉ።',
+    },
+    admin: {
+      pendingUsers: 'ፈቃድ የሚጠባበቁ ተጠቃሚዎች',
+      loadingPendingUsers: 'ፈቃድ የሚጠባበቁ ተጠቃሚዎች በመጫን ላይ...',
+      noPendingUsers: 'ፈቃድ የሚጠባበቅ ተማሪ የለም።',
+      approve: 'ፍቀድ',
+      approving: 'በመፍቀድ ላይ...',
+      reject: 'ከልክል',
+      rejecting: 'በመከልከል ላይ...',
+      approvedSuccess: 'ተማሪው ተፈቅዷል።',
+      rejectedSuccess: 'ተማሪው ተከልክሏል።',
+    },
+    upload: {
+      chooseFile: 'ፋይል ይምረጡ',
+      uploading: 'በመስቀል ላይ...',
+      anyFileHint: 'ማንኛውም የፋይል አይነት ይፈቀዳል፤ ከፍተኛው 50MB',
+      titleRequired: 'እባክዎ ርዕስ ያስገቡ',
+      tooLarge: 'የፋይሉ መጠን ከ50MB በታች መሆን አለበት',
+      success: 'ፋይሉ በተሳካ ሁኔታ ተሰቅሏል',
+    },
   },
   so: {
     nav: {
@@ -362,7 +429,32 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
       degreeHeading: 'Sadarkaa digirii',
       studentMentors: 'Gorsitoota barattootaa',
     },
-    auth: { signIn: 'Seeni' },
+    auth: {
+      signIn: 'Seeni',
+      signUp: 'Galmaa’i',
+      signOut: 'Ba’i',
+      pendingApprovalTitle: 'Hayyama Bulchaa Eegaa Jira',
+      pendingApprovalNotice: 'Herregni keessan uumameera, hayyama bulchaa eegaa jira. Erga hayyamamee booda seenuu dandeessu.',
+    },
+    admin: {
+      pendingUsers: 'Fayyadamtoota Hayyama Eegan',
+      loadingPendingUsers: 'Fayyadamtoonni hayyama eegan fe’amaa jiru...',
+      noPendingUsers: 'Barataan hayyama eegu hin jiru.',
+      approve: 'Hayyami',
+      approving: 'Hayyamaa jira...',
+      reject: 'Kuffisi',
+      rejecting: 'Kuffisaa jira...',
+      approvedSuccess: 'Barataan hayyamameera.',
+      rejectedSuccess: 'Barataan kuffifameera.',
+    },
+    upload: {
+      chooseFile: 'Faayila Filadhu',
+      uploading: 'Ol-kaa’amaa jira...',
+      anyFileHint: 'Gosa faayilaa kamiyyuu ni hayyamama; hanga 50MB',
+      titleRequired: 'Maaloo mata-duree galchaa',
+      tooLarge: 'Hammi faayilaa 50MB gadi ta’uu qaba',
+      success: 'Faayilli milkaa’inaan ol-kaa’ameera',
+    },
   },
 };
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Check, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
+import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
 
 interface PendingStudent {
@@ -12,14 +13,16 @@ interface PendingStudent {
 }
 
 export function AdminVerificationQueue() {
+  const { t } = useTranslation();
   const toast = useToast();
   const [students, setStudents] = useState<PendingStudent[]>([]);
   const [loading, setLoading] = useState(true);
   const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
 
   const loadPending = async () => {
     try {
-      const response = await api.get('/auth/admin/pending-verifications');
+      const response = await api.get('/admin/users/pending');
       setStudents(response.data.data);
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -35,8 +38,8 @@ export function AdminVerificationQueue() {
   const approveStudent = async (studentId: string) => {
     setApprovingId(studentId);
     try {
-      await api.post(`/auth/admin/users/${studentId}/verify`);
-      toast.success('Student email verified');
+      await api.patch(`/admin/users/${studentId}/approve`);
+      toast.success(t('admin.approvedSuccess'));
       await loadPending();
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -45,19 +48,32 @@ export function AdminVerificationQueue() {
     }
   };
 
+  const rejectStudent = async (studentId: string) => {
+    setRejectingId(studentId);
+    try {
+      await api.patch(`/admin/users/${studentId}/reject`);
+      toast.success(t('admin.rejectedSuccess'));
+      await loadPending();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setRejectingId(null);
+    }
+  };
+
   return (
-    <section className="mb-8 rounded-xl border border-border bg-surface-elevated p-5 shadow-sm" aria-label="Student verification approvals">
+    <section className="mb-8 rounded-xl border border-border bg-surface-elevated p-5 shadow-sm" aria-label={t('admin.pendingUsers')}>
       <div className="mb-4 flex items-center gap-3">
         <ShieldCheck className="h-5 w-5 text-primary-600" />
-        <h2 className="editorial-title text-2xl">Student email verification</h2>
+        <h2 className="editorial-title text-2xl">{t('admin.pendingUsers')}</h2>
         <button type="button" onClick={() => void loadPending()} className="ml-auto btn btn-secondary px-3 py-2" aria-label="Refresh pending verifications">
           <RefreshCw className="h-4 w-4" />
         </button>
       </div>
       {loading ? (
-        <p className="text-sm text-text-secondary">Loading pending verifications...</p>
+        <p className="text-sm text-text-secondary">{t('admin.loadingPendingUsers')}</p>
       ) : students.length === 0 ? (
-        <p className="text-sm text-text-secondary">No students are awaiting verification.</p>
+        <p className="text-sm text-text-secondary">{t('admin.noPendingUsers')}</p>
       ) : (
         <ul className="divide-y divide-border">
           {students.map(student => (
@@ -72,11 +88,20 @@ export function AdminVerificationQueue() {
               <button
                 type="button"
                 onClick={() => void approveStudent(student.userId)}
-                disabled={approvingId !== null}
+                disabled={approvingId !== null || rejectingId !== null}
                 className="btn btn-primary px-3 py-2"
               >
                 <Check className="h-4 w-4" />
-                {approvingId === student.userId ? 'Approving...' : 'Verify email'}
+                {approvingId === student.userId ? t('admin.approving') : t('admin.approve')}
+              </button>
+              <button
+                type="button"
+                onClick={() => void rejectStudent(student.userId)}
+                disabled={approvingId !== null || rejectingId !== null}
+                className="btn btn-secondary px-3 py-2"
+              >
+                <X className="h-4 w-4" />
+                {rejectingId === student.userId ? t('admin.rejecting') : t('admin.reject')}
               </button>
             </li>
           ))}

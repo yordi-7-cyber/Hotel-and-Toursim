@@ -25,16 +25,27 @@ export interface LoginInput {
   password: string;
 }
 
+export interface RegisterResult {
+  status: 'pending' | 'approved';
+  message: string;
+  user?: User;
+  accessToken?: string;
+}
+
 export const authService = {
-  async register(input: RegisterInput): Promise<AuthTokens> {
-    const { data } = await api.post<ApiResponse<AuthTokens>>('/auth/register', input);
-    if (!data.data) throw new Error('Invalid response');
-    
-    // Store token and user
-    localStorage.setItem('haramaya-auth-token', data.data.accessToken);
-    localStorage.setItem('haramaya-user', JSON.stringify(data.data.user));
-    
-    return data.data;
+  async register(input: RegisterInput): Promise<RegisterResult> {
+    const { data } = await api.post<ApiResponse<RegisterResult> & { status?: string; message?: string }>('/auth/register', {
+      ...input,
+      email: input.email.trim().toLowerCase(),
+    });
+    const status = (data.status || data.data?.status || 'pending') as 'pending' | 'approved';
+    const message = data.message || data.data?.message || 'Your account is pending admin approval.';
+    return {
+      status,
+      message,
+      user: data.data?.user,
+      accessToken: data.data?.accessToken,
+    };
   },
 
   async login(input: LoginInput): Promise<AuthTokens> {

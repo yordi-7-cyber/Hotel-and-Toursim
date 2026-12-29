@@ -4,25 +4,21 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const ALLOWED_MEDIA_EXTENSIONS = new Set([
-  'pdf', 'doc', 'docx',
-  'jpg', 'jpeg', 'png', 'webp',
-  'mp4', 'webm', 'mov',
-]);
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+try {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+} catch {
+  // Serverless environments may have a read-only filesystem outside /tmp
+}
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    const ext = (file.originalname || '').split('.').pop()?.toLowerCase() || '';
-    if (!ALLOWED_MEDIA_EXTENSIONS.has(ext)) {
-      return cb(new Error('Unsupported file type. Allowed: PDF, DOC, DOCX, JPG, PNG, WEBP, MP4, WEBM, MOV.'));
-    }
-    cb(null, true);
-  },
 });
 const uploadedMedia = [];
 const uploadChunks = new Map();
@@ -289,8 +285,11 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-    if (user.verificationStatus === 'pending') {
-      return res.status(403).json({ message: 'Your account is awaiting admin verification. Please wait for department approval.' });
+    if (user.verificationStatus === 'pending' || user.status === 'pending') {
+      return res.status(403).json({ message: 'Your account is pending admin approval.' });
+    }
+    if (user.verificationStatus === 'rejected' || user.status === 'rejected') {
+      return res.status(403).json({ message: 'Your account was rejected.' });
     }
     
     // Generate JWT token
@@ -343,6 +342,7 @@ app.post('/api/auth/register', async (req, res) => {
     email: email.trim().toLowerCase(),
     passwordHash,
     role: 'student',
+    status: 'pending',
     verificationStatus: 'pending',
     registeredAt: new Date().toISOString(),
     name: resolvedName.split(' ')[0],
@@ -351,15 +351,12 @@ app.post('/api/auth/register', async (req, res) => {
   };
   users.push(newUser);
 
-  const token = jwt.sign(
-    { id: newUser.id, email: newUser.email, role: newUser.role },
-    JWT_SECRET,
-    { expiresIn: '7d' }
-  );
-
   res.status(201).json({
+    status: 'pending',
+    message: 'Your account is pending admin approval.',
     data: {
-      accessToken: token,
+      status: 'pending',
+      message: 'Your account is pending admin approval.',
       user: formatUser(newUser),
     },
   });
@@ -436,7 +433,7 @@ app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), 
   };
 
   uploadedMedia.unshift(item);
-  res.status(201).json({ success: true, data: item });
+  res.status(201).json({ success: true, message: 'File uploaded successfully', file: item, data: item });
 });
 
 app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chunk'), (req, res) => {
@@ -446,11 +443,6 @@ app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chu
 
   if (!uploadId || !req.file || Number.isNaN(idx) || Number.isNaN(total) || total < 1) {
     return res.status(400).json({ message: 'Invalid upload chunk payload' });
-  }
-
-  const ext = (filename || '').split('.').pop()?.toLowerCase() || '';
-  if (!ALLOWED_MEDIA_EXTENSIONS.has(ext)) {
-    return res.status(400).json({ message: 'Unsupported file type' });
   }
 
   let entry = uploadChunks.get(uploadId);
@@ -485,7 +477,7 @@ app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chu
   };
 
   uploadedMedia.unshift(item);
-  res.status(201).json({ success: true, complete: true, data: item });
+  res.status(201).json({ success: true, complete: true, message: 'File uploaded successfully', file: item, data: item });
 });
 
 app.patch('/api/files/media/:photoId', requireAdmin, (req, res) => {
@@ -538,27 +530,45 @@ app.post('/api/files/curriculum/papers/upload', requireAdmin, upload.single('pdf
   res.status(201).json({ success: true, data: paper });
 });
 
-app.get('/api/auth/admin/pending-verifications', requireAdmin, (req, res) => {
+const listPendingUsers = (req, res) => {
   const pending = users
-    .filter(u => u.verificationStatus === 'pending')
+    .filter(u => u.verificationStatus === 'pending' || u.status === 'pending')
     .map(u => ({
       userId: String(u.id),
       email: u.email,
       displayName: u.fullName || u.name || u.email,
-      verificationStatus: u.verificationStatus,
+      verificationStatus: u.verificationStatus || 'pending',
       registeredAt: u.registeredAt || new Date().toISOString(),
     }));
   res.json({ success: true, data: pending });
-});
+};
 
-app.post('/api/auth/admin/users/:userId/verify', requireAdmin, (req, res) => {
+const approveUserHandler = (req, res) => {
   const student = users.find(u => String(u.id) === String(req.params.userId));
   if (!student) {
     return res.status(404).json({ message: 'Student not found' });
   }
   student.verificationStatus = 'verified';
-  res.json({ success: true, data: formatUser(student) });
-});
+  student.status = 'approved';
+  res.json({ success: true, message: 'Student approved', data: formatUser(student) });
+};
+
+const rejectUserHandler = (req, res) => {
+  const student = users.find(u => String(u.id) === String(req.params.userId));
+  if (!student) {
+    return res.status(404).json({ message: 'Student not found' });
+  }
+  student.verificationStatus = 'rejected';
+  student.status = 'rejected';
+  res.json({ success: true, message: 'Student rejected', data: formatUser(student) });
+};
+
+app.get('/api/auth/admin/pending-verifications', requireAdmin, listPendingUsers);
+app.get('/api/admin/users/pending', requireAdmin, listPendingUsers);
+app.post('/api/auth/admin/users/:userId/verify', requireAdmin, approveUserHandler);
+app.patch('/api/admin/users/:userId/approve', requireAdmin, approveUserHandler);
+app.post('/api/auth/admin/users/:userId/reject', requireAdmin, rejectUserHandler);
+app.patch('/api/admin/users/:userId/reject', requireAdmin, rejectUserHandler);
 
 app.get('/api/language-hub/resources', (req, res) => {
   res.json({ success: true, data: languageResources });

@@ -20,6 +20,7 @@ export function AuthModal({ isOpen, onClose, adminOnly = false }: AuthModalProps
   const [displayName, setDisplayName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingNotice, setPendingNotice] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -39,7 +40,15 @@ export function AuthModal({ isOpen, onClose, adminOnly = false }: AuthModalProps
         onClose();
       } else {
         const result = await authService.register({ email, password, displayName });
-        setUser(result.user);
+        if (result.status === 'pending') {
+          setPendingNotice(t('auth.pendingApprovalNotice'));
+          setPassword('');
+          return;
+        }
+        if (result.user && result.accessToken) {
+          authService.storeSession({ user: result.user, accessToken: result.accessToken });
+          setUser(result.user);
+        }
         onClose();
       }
     } catch (err) {
@@ -80,6 +89,14 @@ export function AuthModal({ isOpen, onClose, adminOnly = false }: AuthModalProps
             ? 'Sign in to access your account'
             : 'Create an account to get started'}
         </p>
+
+        {/* Pending approval notice */}
+        {pendingNotice && (
+          <div className="mb-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-md space-y-2">
+            <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">{t('auth.pendingApprovalTitle')}</p>
+            <p className="text-sm text-amber-800 dark:text-amber-300">{pendingNotice}</p>
+          </div>
+        )}
 
         {/* Error message */}
         {error && (
@@ -164,6 +181,7 @@ export function AuthModal({ isOpen, onClose, adminOnly = false }: AuthModalProps
               onClick={() => {
                 setMode(mode === 'signin' ? 'signup' : 'signin');
                 setError(null);
+                setPendingNotice(null);
               }}
               className="link font-medium"
             >

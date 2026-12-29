@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from '../components/Toast';
 import { api, getErrorMessage } from '../services/api';
 
@@ -101,6 +102,7 @@ const albumAssets: AlbumAsset[] = [
 ];
 
 export default function SeniorDocsBank() {
+  const { t } = useTranslation();
   const user = useAuthStore(state => state.user);
   const isAdmin = Boolean(user?.roles.includes('admin'));
   const toast = useToast();
@@ -180,17 +182,12 @@ export default function SeniorDocsBank() {
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const extension = file.name.split('.').pop()?.toLowerCase();
-    if (!['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm', 'mov'].includes(extension || '')) {
-      toast.error('Please choose a supported document, image, or video file (PDF, DOC, DOCX, JPG, PNG, WEBP, MP4, WEBM, MOV).');
-      return;
-    }
     if (file.size > 50 * 1024 * 1024) {
-      toast.error('File size must be less than 50MB');
+      toast.error(t('upload.tooLarge'));
       return;
     }
     if (!title.trim()) {
-      toast.error('Please enter a title');
+      toast.error(t('upload.titleRequired'));
       return;
     }
 
@@ -215,9 +212,7 @@ export default function SeniorDocsBank() {
           chunkForm.append('description', description);
           chunkForm.append('category', category);
           chunkForm.append('chunk', chunk, file.name);
-          const res = await api.post('/files/senior-docs/upload-chunk', chunkForm, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
+          const res = await api.post('/files/senior-docs/upload-chunk', chunkForm);
           if (res.data.complete && res.data.success) {
             uploadedSuccess = true;
           }
@@ -228,14 +223,12 @@ export default function SeniorDocsBank() {
         formData.append('title', title);
         formData.append('description', description);
         formData.append('category', category);
-        const response = await api.post('/files/senior-docs/upload', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const response = await api.post('/files/senior-docs/upload', formData);
         uploadedSuccess = Boolean(response.data.success);
       }
 
       if (uploadedSuccess) {
-        toast.success('Media uploaded successfully');
+        toast.success(t('upload.success'));
         setTitle('');
         setDescription('');
         setCategory('field_work');
@@ -367,10 +360,10 @@ export default function SeniorDocsBank() {
             </label>
             <div className="flex items-center gap-4 md:col-span-2">
               <label className="btn btn-primary cursor-pointer">
-                <Upload className="h-4 w-4" />{uploading ? 'Uploading...' : 'Choose File'}
-                <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.mp4,.webm" onChange={handlePhotoUpload} disabled={uploading} className="hidden" />
+                <Upload className="h-4 w-4" />{uploading ? t('upload.uploading') : t('upload.chooseFile')}
+                <input type="file" onChange={handlePhotoUpload} disabled={uploading} className="hidden" />
               </label>
-              <span className="text-sm text-text-tertiary">PDF, document, photo, and video files; max 10MB</span>
+              <span className="text-sm text-text-tertiary">{t('upload.anyFileHint')}</span>
             </div>
           </div>
         </section>
