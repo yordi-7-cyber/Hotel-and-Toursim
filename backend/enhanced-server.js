@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3001;
 
 // CORS configuration - must be before routes
 const corsOrigin = process.env.CORS_ORIGIN 
@@ -20,8 +20,12 @@ app.use(cors({
     // Allow requests with no origin (same-origin requests from Vercel services)
     if (!origin) return callback(null, true);
     
-    // In development or if origin is in allowed list
-    if (corsOrigin.includes(origin) || process.env.NODE_ENV !== 'production') {
+    // In development, on Vercel same-origin/preview, or if origin is in allowed list
+    if (
+      corsOrigin.includes(origin) ||
+      process.env.NODE_ENV !== 'production' ||
+      (process.env.VERCEL && (origin === `https://${process.env.VERCEL_URL}` || origin.endsWith('.vercel.app')))
+    ) {
       callback(null, true);
     } else {
       console.warn(`CORS blocked origin: ${origin}`);
