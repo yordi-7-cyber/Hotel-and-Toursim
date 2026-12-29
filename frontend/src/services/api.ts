@@ -2,7 +2,14 @@ import axios, { AxiosError } from 'axios';
 
 // Get API base URL from environment, strip trailing slashes
 const getApiBaseUrl = () => {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api/v1';
+  // In production with Vercel services, use relative /api path
+  // In development, use environment variable or default
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+    // Production - same domain, use relative path
+    return '/api';
+  }
+  // Development - use environment variable
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api';
   return baseUrl.replace(/\/+$/, ''); // Remove trailing slashes
 };
 

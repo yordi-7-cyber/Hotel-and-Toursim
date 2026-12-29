@@ -12,17 +12,15 @@ const corsOrigin = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map(o => o.trim())
   : [
     'http://localhost:5173',
-    'http://localhost:3000', 
-    'https://hotel-and-toursim-d.vercel.app',
-    'https://hotel-and-tourism.onrender.com',
-    'https://haramaya-tourism.onrender.com'
+    'http://localhost:3000'
   ];
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps or curl requests)
+    // Allow requests with no origin (same-origin requests from Vercel services)
     if (!origin) return callback(null, true);
     
+    // In development or if origin is in allowed list
     if (corsOrigin.includes(origin) || process.env.NODE_ENV !== 'production') {
       callback(null, true);
     } else {
