@@ -170,7 +170,7 @@ const users = [
   {
     id: 1,
     email: 'admin@haramaya.edu.et',
-    passwordHash: '$2a$10$ntbh.kpXjdZ03.c/QceELOT/z501k89FhX1RkkSsz1dZU2HsLX25u',
+    passwordHash: '$2a$10$u38MPggcP0LEHd3NYuyb1eYIdqszpqfq06kx7eDEtMNGuex5.fBSa',
     role: 'admin',
     name: 'Department Admin',
     fullName: 'Department Administrator'
@@ -178,7 +178,7 @@ const users = [
   {
     id: 2,
     email: 'student@haramaya.edu.et',
-    passwordHash: '$2a$10$pUqU/onfQJ74AYZhqFPEyuJ6l.LXom8qUkeCq4JUX7JwZzZa6c/ha',
+    passwordHash: '$2a$10$JqBrj63YjJsltVflDa5Ig.rbBwJGaE7Iu8KEcTDKRBWVCObBGEphW',
     role: 'student',
     name: 'Sample Student',
     fullName: 'Sample Student User',
