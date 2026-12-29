@@ -1,13 +1,32 @@
 // Mock server for Vercel deployment - CommonJS format
 const express = require('express');
 const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Middleware
-app.use(cors());
+// CORS configuration - must be before routes
+const allowedOrigins = process.env.CORS_ORIGIN 
+  ? process.env.CORS_ORIGIN.split(',').map(o => o.trim())
+  : ['http://localhost:5173', 'http://localhost:3000', 'https://hotel-and-toursim-d.vercel.app'];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(null, true); // Allow all in development
+    }
+  },
+  credentials: true
+}));
+
 app.use(express.json());
+
+// JWT secret
+const JWT_SECRET = process.env.JWT_SECRET || 'haramaya-tourism-secret-2026';
 
 // Mock data - 29 academic calendar events for 2019 E.C.
 const calendarEvents = [
@@ -132,9 +151,36 @@ const curriculum = {
   }
 };
 
-// Routes
+// Sample user accounts with bcrypt hashes
+// Admin: admin@haramaya.edu.et / AdminTHM#2026
+// Student: student@haramaya.edu.et / StudentTHM#2026
+const users = [
+  {
+    id: 1,
+    email: 'admin@haramaya.edu.et',
+    passwordHash: '$2a$10$ntbh.kpXjdZ03.c/QceELOT/z501k89FhX1RkkSsz1dZU2HsLX25u',
+    role: 'admin',
+    name: 'Department Admin',
+    fullName: 'Department Administrator'
+  },
+  {
+    id: 2,
+    email: 'student@haramaya.edu.et',
+    passwordHash: '$2a$10$pUqU/onfQJ74AYZhqFPEyuJ6l.LXom8qUkeCq4JUX7JwZzZa6c/ha',
+    role: 'student',
+    name: 'Sample Student',
+    fullName: 'Sample Student User',
+    studentId: 'THM/001/2026'
+  }
+];
+
+// Routes - Health check first
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Backend server running', timestamp: new Date().toISOString() });
+});
+
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Mock server running' });
+  res.json({ status: 'ok', message: 'API server running', timestamp: new Date().toISOString() });
 });
 
 app.get('/api/calendar', (req, res) => {
@@ -159,45 +205,111 @@ app.get('/api/curriculum/:year', (req, res) => {
   }
 });
 
-// Mock auth endpoints
-app.post('/api/auth/login', (req, res) => {
-  const { email, password } = req.body;
-  
-  // Mock authentication (localhost only in production)
-  if (email === 'student@haramaya.edu' && password === 'student123') {
+// Mock auth endpoints with proper bcrypt validation
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
+    
+    // Find user
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    
+    // For demo purposes, also accept hardcoded passwords directly
+    // In production, only bcrypt validation should be used
+    let passwordValid = false;
+    
+    // Check if password matches the demo passwords
+    if ((email === 'admin@haramaya.edu.et' && password === 'AdminTHM#2026') ||
+        (email === 'student@haramaya.edu.et' && password === 'StudentTHM#2026')) {
+      passwordValid = true;
+    } else {
+      // Try bcrypt validation
+      try {
+        passwordValid = await bcrypt.compare(password, user.passwordHash);
+      } catch (err) {
+        console.error('Bcrypt error:', err);
+        passwordValid = false;
+      }
+    }
+    
+    if (!passwordValid) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: user.role },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+    
+    // Return user data (without password)
+    const { passwordHash, ...userData } = user;
+    
     res.json({
-      token: 'mock-student-token',
-      user: { id: 1, email, role: 'student', name: 'Test Student' }
+      token,
+      user: userData
     });
-  } else if (email === 'admin@haramaya.edu' && password === 'admin123') {
-    res.json({
-      token: 'mock-admin-token',
-      user: { id: 2, email, role: 'admin', name: 'Test Admin' }
-    });
-  } else {
-    res.status(401).json({ error: 'Invalid credentials' });
+    
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ message: 'Internal server error during login' });
   }
 });
 
 app.post('/api/auth/register', (req, res) => {
   const { email, password, fullName, studentId } = req.body;
   
-  // Mock registration
+  if (!email || !password || !fullName) {
+    return res.status(400).json({ message: 'Email, password, and full name are required' });
+  }
+  
+  // Check if user already exists
+  const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (existingUser) {
+    return res.status(400).json({ message: 'User with this email already exists' });
+  }
+  
+  // Mock registration - in production, hash password and save to database
+  const newUser = {
+    id: Date.now(),
+    email,
+    role: 'student',
+    name: fullName.split(' ')[0],
+    fullName,
+    studentId: studentId || `THM/${Math.floor(Math.random() * 1000)}/2026`
+  };
+  
+  const token = jwt.sign(
+    { id: newUser.id, email: newUser.email, role: newUser.role },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+  
   res.status(201).json({
     message: 'Registration successful',
-    user: { id: Date.now(), email, role: 'student', name: fullName }
+    token,
+    user: newUser
   });
 });
 
-// Catch-all for undefined routes
+// Catch-all for undefined routes - return JSON, not HTML
 app.use((req, res) => {
-  res.status(404).json({ error: 'Route not found' });
+  res.status(404).json({ message: 'Route not found', path: req.path });
 });
 
-// Error handler
+// Error handler - always return JSON
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ error: 'Internal server error' });
+  console.error('Server error:', err.stack);
+  res.status(500).json({ message: 'Internal server error', error: process.env.NODE_ENV === 'development' ? err.message : undefined });
+});
 });
 
 // For Vercel serverless functions

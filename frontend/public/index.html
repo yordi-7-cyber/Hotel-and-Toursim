@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tourism & Hospitality Platform | Haramaya University</title>
   
+  <!-- Environment configuration -->
+  <script src="/env-config.js"></script>
+  
   <!-- Google Fonts - Inter (sole font family) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -520,20 +523,24 @@
   <!-- Auth Modal - Student Sign In Only -->
   <div id="authModal" class="modal hidden">
     <div class="modal-content" style="width: 420px; padding: 2rem;">
-      <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Student Sign In</h2>
-      <p class="text-muted" style="margin-bottom: 1.5rem; font-size: 0.875rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;" id="authModalTitle">Student Sign In</h2>
+      <p class="text-muted" style="margin-bottom: 1.5rem; font-size: 0.875rem;" id="authModalDesc">
         Access your account to upload resources and connect with the community
       </p>
+      
+      <!-- Error Display -->
+      <div id="loginError" style="display: none; padding: 0.75rem; margin-bottom: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 0.5rem; color: rgb(220, 38, 38); font-size: 0.875rem;"></div>
+      
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         <div>
           <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;" id="emailLabel">Email</label>
-          <input type="email" id="email" value="student@haramaya.edu" class="input">
+          <input type="email" id="email" placeholder="student@haramaya.edu.et" class="input">
         </div>
         <div>
           <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;" id="passwordLabel">Password</label>
-          <input type="password" id="password" value="student123" class="input">
+          <input type="password" id="password" placeholder="Enter your password" class="input">
         </div>
-        <button onclick="login()" class="btn btn-primary" style="width: 100%; justify-content: center;">
+        <button type="submit" onclick="login(); return false;" class="btn btn-primary" style="width: 100%; justify-content: center;">
           <span id="signInLabel">Sign In</span>
         </button>
         <button onclick="toggleAuth()" class="btn btn-secondary" style="width: 100%; justify-content: center;">

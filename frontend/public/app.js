@@ -1,5 +1,101 @@
+// API Configuration with environment variable support
+const getApiUrl = () => {
+  // Check if running in browser with Vite env vars
+  if (typeof window !== 'undefined' && window.__VITE_API_BASE_URL__) {
+    return window.__VITE_API_BASE_URL__.replace(/\/$/, '');
+  }
+  // Fallback for local development
+  return 'http://localhost:3001';
+};
+
+const API_URL = getApiUrl();
+
+// Centralized API helper with timeout and error handling
+const apiHelper = {
+  async request(endpoint, options = {}) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), options.timeout || 30000);
+
+    try {
+      if (!API_URL) {
+        throw new Error('API_BASE_URL is not configured');
+      }
+
+      const url = `${API_URL}${endpoint}`;
+      const response = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      });
+
+      clearTimeout(timeoutId);
+
+      let data;
+      const contentType = response.headers.get('content-type');
+      
+      if (contentType && contentType.includes('application/json')) {
+        try {
+          data = await response.json();
+        } catch (e) {
+          throw new Error('Invalid JSON response from server');
+        }
+      } else {
+        const text = await response.text();
+        throw new Error(`Server returned non-JSON response: ${text.substring(0, 100)}`);
+      }
+
+      if (!response.ok) {
+        // Normalize error messages
+        const errorMessage = data.message || data.error || `HTTP ${response.status}`;
+        throw new Error(errorMessage);
+      }
+
+      return data;
+    } catch (error) {
+      clearTimeout(timeoutId);
+
+      if (error.name === 'AbortError') {
+        throw new Error(t('requestTimeout') || 'Request timeout - server may be waking up. Please try again.');
+      }
+
+      if (error.message === 'Failed to fetch') {
+        throw new Error(t('networkError') || 'Network error - please check your connection');
+      }
+
+      throw error;
+    }
+  },
+
+  get(endpoint, options = {}) {
+    return this.request(endpoint, { ...options, method: 'GET' });
+  },
+
+  post(endpoint, body, options = {}) {
+    return this.request(endpoint, {
+      ...options,
+      method: 'POST',
+      body: JSON.stringify(body)
+    });
+  },
+
+  put(endpoint, body, options = {}) {
+    return this.request(endpoint, {
+      ...options,
+      method: 'PUT',
+      body: JSON.stringify(body)
+    });
+  },
+
+  delete(endpoint, options = {}) {
+    return this.request(endpoint, { ...options, method: 'DELETE' });
+  }
+};
+
 // State
-const API_URL = 'http://localhost:3001';
 let token = localStorage.getItem('token');
 let currentUser = null;
 let currentPage = window.location.pathname.slice(1) || 'home';
@@ -147,7 +243,26 @@ const translations = {
     footer: '© 2026 Haramaya University Tourism & Hospitality Platform',
     email: 'Email',
     password: 'Password',
-    cancel: 'Cancel'
+    cancel: 'Cancel',
+    login: 'Login',
+    logout: 'Logout',
+    loading: 'Loading...',
+    signingIn: 'Signing in...',
+    // Error messages
+    invalidCredentials: 'Invalid email or password',
+    networkError: 'Network error - please check your connection',
+    requestTimeout: 'Request timeout - server may be waking up. Please try again.',
+    serverError: 'Server error - please try again later',
+    requiredFields: 'Please fill in all required fields',
+    // Navigation
+    home: 'Home',
+    calendar: 'Calendar',
+    internships: 'Internships',
+    curriculum: 'Curriculum',
+    media: 'Media',
+    freshmanGuide: 'Freshman Guide',
+    // Document title
+    pageTitle: 'Haramaya University - Tourism & Hospitality Management'
   },
   fr: {
     welcome: 'Bienvenue au Tourisme et Hôtellerie',
@@ -169,7 +284,23 @@ const translations = {
     footer: '© 2026 Plateforme Tourisme et Hôtellerie Université Haramaya',
     email: 'E-mail',
     password: 'Mot de passe',
-    cancel: 'Annuler'
+    cancel: 'Annuler',
+    login: 'Connexion',
+    logout: 'Déconnexion',
+    loading: 'Chargement...',
+    signingIn: 'Connexion en cours...',
+    invalidCredentials: 'E-mail ou mot de passe invalide',
+    networkError: 'Erreur réseau - vérifiez votre connexion',
+    requestTimeout: 'Délai d\'attente - le serveur se réveille peut-être. Réessayez.',
+    serverError: 'Erreur serveur - réessayez plus tard',
+    requiredFields: 'Veuillez remplir tous les champs requis',
+    home: 'Accueil',
+    calendar: 'Calendrier',
+    internships: 'Stages',
+    curriculum: 'Programme',
+    media: 'Médias',
+    freshmanGuide: 'Guide Première Année',
+    pageTitle: 'Université Haramaya - Gestion du Tourisme et de l\'Hôtellerie'
   },
   am: {
     welcome: 'ወደ ቱሪዝም እና አስተናጋጅነት እንኳን በደህና መጡ',
@@ -191,7 +322,23 @@ const translations = {
     footer: '© 2026 የሐረማያ ዩኒቨርሲቲ ቱሪዝም እና አስተናጋጅነት መድረክ',
     email: 'ኢሜይል',
     password: 'የይለፍ ቃል',
-    cancel: 'ሰርዝ'
+    cancel: 'ሰርዝ',
+    login: 'ግባ',
+    logout: 'ውጣ',
+    loading: 'በመጫን ላይ...',
+    signingIn: 'በመግባት ላይ...',
+    invalidCredentials: 'ልክ ያልሆነ ኢሜይል ወይም የይለፍ ቃል',
+    networkError: 'የኔትወርክ ስህተት - ግንኙነትዎን ያረጋግጡ',
+    requestTimeout: 'የጊዜ ገደብ - አገልግሎቱ እየነቃ ሊሆን ይችላል። እባክዎ እንደገና ይሞክሩ።',
+    serverError: 'የአገልግሎት ስህተት - እባክዎ ቆይተው ይሞክሩ',
+    requiredFields: 'እባክዎ ሁሉንም የሚያስፈልጉ መስኮች ይሙሉ',
+    home: 'መነሻ',
+    calendar: 'የቀን መቁጠሪያ',
+    internships: 'ስልጠናዎች',
+    curriculum: 'ሥርዓተ ትምህርት',
+    media: 'ሚዲያ',
+    freshmanGuide: 'የአዲስ ተማሪ መመሪያ',
+    pageTitle: 'የሐረማያ ዩኒቨርሲቲ - ቱሪዝም እና አስተናጋጅነት አስተዳደር'
   },
   om: {
     welcome: 'Gara Turizimii fi Keessummeessaatti Baga Nagaan Dhuftan',
@@ -213,7 +360,23 @@ const translations = {
     footer: '© 2026 Waltajjii Turizimii fi Keessummeessaa Yuunivarsiitii Haramaayaa',
     email: 'Imeelii',
     password: 'Jecha Icciitii',
-    cancel: 'Dhiisi'
+    cancel: 'Dhiisi',
+    login: 'Seeni',
+    logout: 'Ba\'i',
+    loading: 'Fe\'amaa jira...',
+    signingIn: 'Seenaa jira...',
+    invalidCredentials: 'Imeelii ykn jecha icciitii sirrii hin taane',
+    networkError: 'Dogoggora neetworkii - walitti dhufeenya keessan mirkaneessaa',
+    requestTimeout: 'Yeroon darbee jira - sarvareen ka\'aa jiraachuu danda\'a. Irra deebi\'ii yaali.',
+    serverError: 'Dogoggora sarvaraa - booda yaali',
+    requiredFields: 'Naannoo barbaachisoo ta\'an hunda guutuu',
+    home: 'Mana',
+    calendar: 'Barruulee',
+    internships: 'Leenjii',
+    curriculum: 'Sagantaa',
+    media: 'Miidiyaa',
+    freshmanGuide: 'Qajeelfama Barataa Haaraa',
+    pageTitle: 'Yuunivarsiitii Haramaayaa - Bulchiinsa Turizimii fi Keessummeessaa'
   },
   ar: {
     welcome: 'مرحباً بكم في السياحة والضيافة',
@@ -235,7 +398,23 @@ const translations = {
     footer: '© 2026 منصة السياحة والضيافة - جامعة هرمايا',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
-    cancel: 'إلغاء'
+    cancel: 'إلغاء',
+    login: 'دخول',
+    logout: 'خروج',
+    loading: 'جاري التحميل...',
+    signingIn: 'جاري تسجيل الدخول...',
+    invalidCredentials: 'بريد إلكتروني أو كلمة مرور غير صحيحة',
+    networkError: 'خطأ في الشبكة - يرجى التحقق من اتصالك',
+    requestTimeout: 'انتهت مهلة الطلب - قد يكون الخادم قيد التشغيل. حاول مرة أخرى.',
+    serverError: 'خطأ في الخادم - حاول مرة أخرى لاحقاً',
+    requiredFields: 'يرجى ملء جميع الحقول المطلوبة',
+    home: 'الرئيسية',
+    calendar: 'التقويم',
+    internships: 'التدريب',
+    curriculum: 'المنهج',
+    media: 'الوسائط',
+    freshmanGuide: 'دليل الطالب الجديد',
+    pageTitle: 'جامعة هرمايا - إدارة السياحة والضيافة'
   }
 };
 
@@ -269,11 +448,19 @@ function toggleLanguage() {
   currentLang = languages[nextIndex].code;
   
   localStorage.setItem('lang', currentLang);
-  document.getElementById('langLabel').textContent = languages[nextIndex].name;
   
-  // Set text direction
+  const langLabel = document.getElementById('langLabel');
+  if (langLabel) {
+    langLabel.textContent = languages[nextIndex].name;
+  }
+  
+  // Set text direction and HTML lang attribute
   const lang = languages[nextIndex];
   document.documentElement.setAttribute('dir', lang.dir);
+  document.documentElement.setAttribute('lang', lang.code);
+  
+  // Update page title
+  document.title = t('pageTitle');
   
   // Update auth modal labels if elements exist
   if (document.getElementById('emailLabel')) {
@@ -283,6 +470,7 @@ function toggleLanguage() {
   // Update auth button label
   updateAuthButton();
   
+  // Re-render current page to apply translations
   showPage(currentPage);
 }
 
@@ -318,29 +506,62 @@ function toggleAuth() {
 }
 
 async function login() {
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const submitButton = document.querySelector('#authModal button[type="submit"]');
+  const errorDisplay = document.getElementById('loginError');
+  
+  if (!emailInput || !passwordInput) return;
+  
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  // Clear previous errors
+  if (errorDisplay) {
+    errorDisplay.textContent = '';
+    errorDisplay.style.display = 'none';
+  }
+
+  // Validate inputs
+  if (!email || !password) {
+    if (errorDisplay) {
+      errorDisplay.textContent = t('requiredFields');
+      errorDisplay.style.display = 'block';
+    }
+    return;
+  }
+
+  // Disable button and show loading state
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = t('signingIn');
+  }
 
   try {
-    const res = await fetch(`${API_URL}/api/v1/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
+    const data = await apiHelper.post('/api/auth/login', { email, password });
     
-    if (data.success) {
-      token = data.data.token;
-      currentUser = data.data.user;
+    if (data.token && data.user) {
+      token = data.token;
+      currentUser = data.user;
       localStorage.setItem('token', token);
       updateAuthButton();
       toggleAuth();
       showPage(currentPage);
     } else {
-      alert('Login failed: ' + data.error.message);
+      throw new Error(t('invalidCredentials'));
     }
   } catch (err) {
-    alert('Login error: ' + err.message);
+    console.error('Login error:', err);
+    if (errorDisplay) {
+      errorDisplay.textContent = err.message || t('serverError');
+      errorDisplay.style.display = 'block';
+    }
+  } finally {
+    // Re-enable button
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = t('login');
+    }
   }
 }
 
@@ -1817,8 +2038,7 @@ showPage(currentPage);
 // Fetch internships from backend
 async function loadRealInternships() {
   try {
-    const response = await fetch(`${API_URL}/api/internships`);
-    const internships = await response.json();
+    const internships = await apiHelper.get('/api/internships');
     
     const container = document.getElementById('internshipsContainer');
     
@@ -1872,8 +2092,7 @@ async function loadRealInternships() {
 // Show internship detail modal
 async function showInternshipDetails(id) {
   try {
-    const response = await fetch(`${API_URL}/api/internships`);
-    const internships = await response.json();
+    const internships = await apiHelper.get('/api/internships');
     const intern = internships.find(i => i.id === id);
     
     if (intern) {
@@ -2005,8 +2224,7 @@ function showApplyModal(opportunityId) {
 // Load real calendar
 async function loadRealCalendar() {
   try {
-    const response = await fetch(`${API_URL}/api/calendar`);
-    const events = await response.json();
+    const events = await apiHelper.get('/api/calendar');
     
     const container = document.getElementById('calendarContainer');
     
@@ -2072,8 +2290,7 @@ function filterCalendar(type) {
 // Load curriculum
 async function loadCurriculum() {
   try {
-    const response = await fetch(`${API_URL}/api/curriculum`);
-    const curriculumData = await response.json();
+    const curriculumData = await apiHelper.get('/api/curriculum');
     
     const container = document.getElementById('curriculumContainer');
     
@@ -2261,8 +2478,21 @@ document.addEventListener('touchend', (e) => {
   }
 }, { passive: true });
 
-// Arrow hover effects
+// Initialize app on page load
 document.addEventListener('DOMContentLoaded', () => {
+  // Set initial language attributes
+  const currentLangObj = languages.find(l => l.code === currentLang) || languages[0];
+  document.documentElement.setAttribute('dir', currentLangObj.dir);
+  document.documentElement.setAttribute('lang', currentLangObj.code);
+  document.title = t('pageTitle');
+  
+  // Update language label
+  const langLabel = document.getElementById('langLabel');
+  if (langLabel) {
+    langLabel.textContent = currentLangObj.name;
+  }
+  
+  // Arrow hover effects
   const arrows = document.querySelectorAll('.showcase-arrow');
   arrows.forEach(arrow => {
     arrow.addEventListener('mouseenter', () => {
