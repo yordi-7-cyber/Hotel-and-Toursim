@@ -3,9 +3,15 @@ const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+});
+const uploadedMedia = [];
 
 // CORS configuration - must be before routes
 const corsOrigin = process.env.CORS_ORIGIN 
@@ -347,6 +353,80 @@ app.get('/api/auth/me', (req, res) => {
 
 app.post('/api/auth/logout', (req, res) => {
   res.json({ data: { success: true } });
+});
+
+const requireAdmin = (req, res, next) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) {
+    return res.status(401).json({ message: 'Authentication required' });
+  }
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    req.user = decoded;
+    next();
+  } catch {
+    res.status(401).json({ message: 'Invalid or expired token' });
+  }
+};
+
+app.get('/api/files/senior-docs/photos', (req, res) => {
+  res.json({ success: true, data: uploadedMedia });
+});
+
+app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), (req, res) => {
+  const file = req.file;
+  const title = (req.body.title || '').trim();
+  const description = (req.body.description || '').trim();
+  const category = (req.body.category || 'field_work').trim();
+
+  if (!file) {
+    return res.status(400).json({ message: 'Please choose a file to upload' });
+  }
+  if (!title) {
+    return res.status(400).json({ message: 'Title is required' });
+  }
+
+  const item = {
+    id: `media-${Date.now()}`,
+    title,
+    description,
+    category,
+    folder: category === 'academic' ? 'Academic' : category === 'events' ? 'Events' : 'Uploaded Photos',
+    path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
+    mimeType: file.mimetype,
+    fileName: file.originalname,
+    uploadedBy: req.user.email,
+    uploadedAt: new Date().toISOString(),
+  };
+
+  uploadedMedia.unshift(item);
+  res.status(201).json({ success: true, data: item });
+});
+
+app.patch('/api/files/media/:photoId', requireAdmin, (req, res) => {
+  const item = uploadedMedia.find(m => m.id === req.params.photoId);
+  if (!item) {
+    return res.status(404).json({ message: 'Media item not found' });
+  }
+  const folder = (req.body.folder || '').trim();
+  if (!folder) {
+    return res.status(400).json({ message: 'Folder name is required' });
+  }
+  item.folder = folder;
+  res.json({ success: true, data: item });
+});
+
+app.delete('/api/files/media/:photoId', requireAdmin, (req, res) => {
+  const index = uploadedMedia.findIndex(m => m.id === req.params.photoId);
+  if (index === -1) {
+    return res.status(404).json({ message: 'Media item not found' });
+  }
+  uploadedMedia.splice(index, 1);
+  res.json({ success: true });
 });
 
 // Catch-all for undefined routes - return JSON, not HTML

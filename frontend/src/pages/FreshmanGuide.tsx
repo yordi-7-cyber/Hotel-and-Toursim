@@ -119,13 +119,13 @@ export default function FreshmanGuide() {
             <div className="divide-y divide-white/15">
               <FactRow value={<><CountUp value={4} /> Years</>} detail="Regular B.A. Degree (8 Semesters)" />
               <FactRow value={<><CountUp value={144} /> Credits / <CountUp value={238} /> ECTS</>} detail="Harmonized National Curriculum" />
-              <FactRow value={<><CountUp value={2} decimals={2} /> Min CGPA</>} detail="Graduation Standard (Zero F/Fx/NG/I grades)" />
+              <FactRow value={<><CountUp value={2} decimals={2} /> Minimum CGPA</>} detail="Graduation Standard (Zero F/Fx/NG/I grades)" />
               <FactRow value={<><CountUp value={2} suffix="+" /> Field &amp; Industry Placements</>} detail="Practical Hotel &amp; Tour Internships" />
             </div>
             <div className="freshman-admission-badge mt-5">
               <p className="text-xs font-bold uppercase tracking-[0.12em]">Admission pathway</p>
               <p className="mt-2 text-sm leading-relaxed">
-                Entry via Social Science Freshman Stream at Haramaya University (or accredited related diploma with 2+ years experience).
+                Entry through the Haramaya University Social Science Freshman Stream (or an accredited related diploma with 2+ years of work experience).
               </p>
             </div>
           </aside>
@@ -265,7 +265,16 @@ function CountUp({ value, decimals = 0, suffix = '' }: { value: number; decimals
     return () => cancelAnimationFrame(frame);
   });
 
-  return <span ref={ref} aria-label={`${value.toFixed(decimals)}${suffix}`}>{displayValue.toFixed(decimals)}{suffix}</span>;
+  return (
+    <span
+      ref={ref}
+      className="notranslate"
+      translate="no"
+      aria-label={`${value.toFixed(decimals)}${suffix}`}
+    >
+      {displayValue.toFixed(decimals)}{suffix}
+    </span>
+  );
 }
 
 function ScrollReveal({ children, className = '', delay = 0 }: {
