@@ -185,8 +185,8 @@ export default function SeniorDocsBank() {
       toast.error('Please choose a supported document, image, or video file');
       return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error('File size must be under 4 MB for web upload.');
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error('File size must be less than 50MB');
       return;
     }
     if (!title.trim()) {

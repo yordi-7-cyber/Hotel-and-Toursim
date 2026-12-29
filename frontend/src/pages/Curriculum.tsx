@@ -63,8 +63,8 @@ export default function CurriculumPage() {
       event.target.value = '';
       return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error('PDF size must be under 4 MB for web upload.');
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error('PDF size must be less than 50MB.');
       event.target.value = '';
       return;
     }

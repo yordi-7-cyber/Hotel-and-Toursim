@@ -9,7 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 50 * 1024 * 1024 },
 });
 const uploadedMedia = [];
 const curriculumPapers = [];
