@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Award,
   Briefcase,
   Building2,
   Calendar,
@@ -12,6 +13,7 @@ import {
   MapPin,
   Plane,
   Trees,
+  Users,
 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -60,6 +62,66 @@ const careers = [
     title: 'Cultural Storytelling, Gastronomy & Guest Experience',
     description: 'Celebrate Ethiopian coffee heritage, regional cuisine, and warm hospitality to craft unforgettable journeys for global visitors.',
     icon: Compass,
+  },
+  {
+    title: 'Hotel Front Office & Guest Relations Leadership',
+    description: 'Oversee reservations, VIP concierge services, and seamless check-in experiences in international and boutique hotels.',
+    icon: Users,
+  },
+  {
+    title: 'Food & Beverage and Banquet Operations',
+    description: 'Manage hotel restaurants, catering divisions, and culinary service teams with strong cost and quality control.',
+    icon: Building2,
+  },
+  {
+    title: 'Destination Branding & Tourism Policy Advisory',
+    description: 'Work with regional tourism bureaus and ministries to promote Ethiopia’s destinations and guide sustainable growth.',
+    icon: Landmark,
+  },
+  {
+    title: 'Cruise, Resort & Wellness Retreat Management',
+    description: 'Coordinate spa resorts, lakeside retreats, and leisure hospitality programs focused on rest and renewal.',
+    icon: Compass,
+  },
+  {
+    title: 'Corporate Travel & Diplomatic Protocol Services',
+    description: 'Arrange executive travel, embassy hospitality, and international delegation logistics in Addis Ababa and beyond.',
+    icon: Briefcase,
+  },
+  {
+    title: 'Adventure, Trekking & Mountain Expedition Guiding',
+    description: 'Lead safe, memorable highland treks and cultural expeditions in the Simien, Bale, and Chercher mountains.',
+    icon: Trees,
+  },
+  {
+    title: 'Hospitality Revenue & Yield Management',
+    description: 'Use pricing analytics and seasonal forecasting to maximize hotel occupancy, room revenue, and profitability.',
+    icon: Globe,
+  },
+  {
+    title: 'Airport Lounge & In-Flight Service Management',
+    description: 'Deliver world-class passenger care and premium lounge operations for major African and global airlines.',
+    icon: Plane,
+  },
+  {
+    title: 'Community-Based & Rural Tourism Development',
+    description: 'Partner with local communities to build homestays, craft cooperatives, and equitable tourism livelihoods.',
+    icon: Users,
+  },
+  {
+    title: 'Festival, Sports & Cultural Event Coordination',
+    description: 'Plan large-scale cultural festivals, university ceremonies, and regional sports hospitality programs.',
+    icon: Calendar,
+  },
+  {
+    title: 'Tourism Research, Consultancy & NGO Partnerships',
+    description: 'Conduct feasibility studies, heritage impact assessments, and capacity-building projects for development partners.',
+    icon: Award,
+  },
+  {
+    title: 'Hospitality Training, Coaching & Vocational Leadership',
+    description: 'Train the next generation of service professionals in hospitality institutes, hotels, and tourism colleges.',
+    icon: Lightbulb,
   },
 ];
 

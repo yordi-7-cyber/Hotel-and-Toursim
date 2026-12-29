@@ -123,7 +123,7 @@ export default function SeniorDocsBank() {
   const localPhotos = useMemo(() => albumAssets.filter(asset => asset.type === 'image'), []);
   const uploadedAssets = useMemo(() => photos.map(photo => {
     const mimeType = photo.mimeType ?? '';
-    const extension = photo.filename.split('.').pop()?.toLowerCase();
+    const extension = (photo.filename ?? '').split('.').pop()?.toLowerCase();
     const type: AlbumAsset['type'] = mimeType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp'].includes(extension || '')
       ? 'image'
       : mimeType.startsWith('video/') || ['mp4', 'webm'].includes(extension || '')

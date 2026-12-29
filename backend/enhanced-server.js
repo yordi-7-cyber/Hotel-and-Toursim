@@ -273,6 +273,10 @@ app.post('/api/auth/login', async (req, res) => {
     if (!passwordValid) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
+
+    if (user.verificationStatus === 'pending') {
+      return res.status(403).json({ message: 'Your account is awaiting admin verification. Please wait for department approval.' });
+    }
     
     // Generate JWT token
     const token = jwt.sign(
@@ -300,7 +304,7 @@ const formatUser = (user) => ({
   email: user.email,
   displayName: user.fullName || user.name || user.email,
   accountStatus: 'active',
-  verificationStatus: 'verified',
+  verificationStatus: user.verificationStatus || 'verified',
   roles: [user.role],
 });
 
@@ -324,6 +328,8 @@ app.post('/api/auth/register', async (req, res) => {
     email: email.trim().toLowerCase(),
     passwordHash,
     role: 'student',
+    verificationStatus: 'pending',
+    registeredAt: new Date().toISOString(),
     name: resolvedName.split(' ')[0],
     fullName: resolvedName,
     studentId: studentId || `THM/${Math.floor(Math.random() * 1000)}/2026`
@@ -409,7 +415,7 @@ app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), 
     folder: category === 'academic' ? 'Academic' : category === 'events' ? 'Events' : 'Uploaded Photos',
     path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
     mimeType: file.mimetype,
-    fileName: file.originalname,
+    filename: file.originalname,
     uploadedBy: req.user.email,
     uploadedAt: new Date().toISOString(),
   };
@@ -469,11 +475,25 @@ app.post('/api/files/curriculum/papers/upload', requireAdmin, upload.single('pdf
 });
 
 app.get('/api/auth/admin/pending-verifications', requireAdmin, (req, res) => {
-  res.json({ success: true, data: [] });
+  const pending = users
+    .filter(u => u.verificationStatus === 'pending')
+    .map(u => ({
+      userId: String(u.id),
+      email: u.email,
+      displayName: u.fullName || u.name || u.email,
+      verificationStatus: u.verificationStatus,
+      registeredAt: u.registeredAt || new Date().toISOString(),
+    }));
+  res.json({ success: true, data: pending });
 });
 
 app.post('/api/auth/admin/users/:userId/verify', requireAdmin, (req, res) => {
-  res.json({ success: true });
+  const student = users.find(u => String(u.id) === String(req.params.userId));
+  if (!student) {
+    return res.status(404).json({ message: 'Student not found' });
+  }
+  student.verificationStatus = 'verified';
+  res.json({ success: true, data: formatUser(student) });
 });
 
 // Catch-all for undefined routes - return JSON, not HTML
