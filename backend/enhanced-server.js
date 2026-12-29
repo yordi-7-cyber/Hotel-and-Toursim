@@ -264,12 +264,12 @@ app.post('/api/auth/login', async (req, res) => {
       { expiresIn: '7d' }
     );
     
-    // Return user data (without password)
-    const { passwordHash, ...userData } = user;
-    
+    // Return user data (without password) in ApiResponse<AuthTokens> shape
     res.json({
-      token,
-      user: userData
+      data: {
+        accessToken: token,
+        user: formatUser(user),
+      },
     });
     
   } catch (error) {
@@ -278,40 +278,75 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-app.post('/api/auth/register', (req, res) => {
-  const { email, password, fullName, studentId } = req.body;
-  
-  if (!email || !password || !fullName) {
-    return res.status(400).json({ message: 'Email, password, and full name are required' });
+const formatUser = (user) => ({
+  userId: String(user.id),
+  email: user.email,
+  displayName: user.fullName || user.name || user.email,
+  accountStatus: 'active',
+  verificationStatus: 'verified',
+  roles: [user.role],
+});
+
+app.post('/api/auth/register', async (req, res) => {
+  const { email, password, displayName, fullName, studentId } = req.body;
+  const resolvedName = (displayName || fullName || '').trim();
+
+  if (!email || !password || !resolvedName) {
+    return res.status(400).json({ message: 'Email, password, and display name are required' });
   }
-  
+
   // Check if user already exists
   const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
   if (existingUser) {
     return res.status(400).json({ message: 'User with this email already exists' });
   }
-  
-  // Mock registration - in production, hash password and save to database
+
+  const passwordHash = await bcrypt.hash(password, 10);
   const newUser = {
     id: Date.now(),
-    email,
+    email: email.trim().toLowerCase(),
+    passwordHash,
     role: 'student',
-    name: fullName.split(' ')[0],
-    fullName,
+    name: resolvedName.split(' ')[0],
+    fullName: resolvedName,
     studentId: studentId || `THM/${Math.floor(Math.random() * 1000)}/2026`
   };
-  
+  users.push(newUser);
+
   const token = jwt.sign(
     { id: newUser.id, email: newUser.email, role: newUser.role },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
-  
+
   res.status(201).json({
-    message: 'Registration successful',
-    token,
-    user: newUser
+    data: {
+      accessToken: token,
+      user: formatUser(newUser),
+    },
   });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) {
+    return res.status(401).json({ message: 'Unauthorized' });
+  }
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = users.find(u => u.id === decoded.id || u.email === decoded.email);
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' });
+    }
+    res.json({ data: formatUser(user) });
+  } catch {
+    res.status(401).json({ message: 'Invalid token' });
+  }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  res.json({ data: { success: true } });
 });
 
 // Catch-all for undefined routes - return JSON, not HTML
