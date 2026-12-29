@@ -224,9 +224,566 @@ let documentPanStart = null;
 
 const translations = {
   en: {
-    welcome: 'Welcome to Tourism & Hospitality',
+    // Main navigation & branding
+    welcome: 'Welcome to Tourism & Hotel Management',
     tagline: 'Your digital hub for learning, collaboration, and professional growth in Ethiopia\'s tourism industry',
     exploreDept: 'Explore Department',
+    signIn: 'Sign In',
+    userSignIn: 'Student Sign In',
+    
+    // Stats
+    students: 'Active Students',
+    resources: 'Learning Resources',
+    partners: 'Industry Partners',
+    sites: 'Internship Sites',
+    
+    // Hub sections
+    languageHub: 'Language Hub',
+    languageDesc: 'Master English and French hospitality phrases',
+    seniorDocs: 'Senior Documents Bank',
+    seniorDesc: 'Industry SOPs, templates, and contributions',
+    vlogNews: 'Vlog & News',
+    vlogDesc: 'Behind-the-scenes and department updates',
+    learnMore: 'Learn More',
+    
+    // Footer & legal
+    footer: '© 2026 Haramaya University Tourism & Hotel Management Platform',
+    
+    // Form labels
+    email: 'Email',
+    password: 'Password',
+    cancel: 'Cancel',
+    login: 'Login',
+    logout: 'Logout',
+    loading: 'Loading...',
+    signingIn: 'Signing in...',
+    
+    // Error messages
+    invalidCredentials: 'Invalid email or password',
+    networkError: 'Network error - please check your connection',
+    requestTimeout: 'Request timeout - server may be waking up. Please try again.',
+    serverError: 'Server error - please try again later',
+    requiredFields: 'Please fill in all required fields',
+    
+    // Navigation menu items
+    home: 'Home',
+    department: 'Department',
+    calendar: 'Calendar',
+    internships: 'Internships',
+    curriculum: 'Curriculum',
+    media: 'Media',
+    language: 'Language',
+    documents: 'Senior Bank',
+    freshmanGuide: 'Freshman Guide',
+    
+    // Page titles
+    pageTitle: 'Haramaya University - Tourism & Hotel Management',
+    
+    // Department page
+    aboutDepartment: 'About the Department',
+    ourMission: 'Our Mission',
+    ourVision: 'Our Vision',
+    leadership: 'Leadership & Contact',
+    studentMentors: 'Student Mentors',
+    
+    // Internships page
+    internshipsTitle: 'Internship Opportunities',
+    internshipsDesc: 'Real-world experience with industry partners',
+    loadingInternships: 'Loading internships...',
+    viewDetails: 'View Details',
+    applyNow: 'Apply Now',
+    location: 'Location',
+    duration: 'Duration',
+    deadline: 'Deadline',
+    requirements: 'Requirements',
+    description: 'Description',
+    
+    // Calendar page
+    calendarTitle: 'Academic Calendar 2026/27 (2019 E.C.)',
+    calendarDesc: 'Official calendar from Haramaya University Office of the Registrar',
+    allEvents: 'All',
+    
+    // Curriculum page
+    curriculumTitle: 'Curriculum',
+    curriculumDesc: 'Complete 4-year Bachelor of Arts program',
+    year: 'Year',
+    semester: 'Semester',
+    courseCode: 'Course Code',
+    courseTitle: 'Course Title',
+    credits: 'Credits',
+    type: 'Type',
+    major: 'Major',
+    common: 'Common',
+    totalCredits: 'Total Credits',
+    academicYear: 'Academic Year',
+    venue: 'Venue',
+    
+    // Documents/Media page
+    documentsTitle: 'Senior Documents Bank',
+    documentsDesc: 'Campus life, events, and department activities',
+    photos: 'photos',
+    items: 'items',
+    
+    // Freshman Guide page
+    freshmanTitle: 'Freshman Guide',
+    freshmanDesc: 'Everything you need to know as a new student',
+    
+    // Common actions
+    close: 'Close',
+    next: 'Next',
+    previous: 'Previous',
+    download: 'Download',
+    view: 'View'
+  },
+  fr: {
+    // Main navigation & branding
+    welcome: 'Bienvenue au Tourisme et Gestion Hôtelière',
+    tagline: 'Votre hub numérique pour l\'apprentissage, la collaboration et la croissance professionnelle dans l\'industrie touristique éthiopienne',
+    exploreDept: 'Explorer le Département',
+    signIn: 'Se Connecter',
+    userSignIn: 'Connexion Étudiant',
+    
+    // Stats
+    students: 'Étudiants Actifs',
+    resources: 'Ressources d\'Apprentissage',
+    partners: 'Partenaires Industriels',
+    sites: 'Sites de Stage',
+    
+    // Hub sections
+    languageHub: 'Hub Linguistique',
+    languageDesc: 'Maîtriser les phrases d\'hospitalité en anglais et français',
+    seniorDocs: 'Banque de Documents',
+    seniorDesc: 'Procédures, modèles et contributions',
+    vlogNews: 'Vlog et Actualités',
+    vlogDesc: 'Coulisses et mises à jour du département',
+    learnMore: 'En Savoir Plus',
+    
+    // Footer & legal
+    footer: '© 2026 Plateforme Tourisme et Gestion Hôtelière Université Haramaya',
+    
+    // Form labels
+    email: 'E-mail',
+    password: 'Mot de passe',
+    cancel: 'Annuler',
+    login: 'Connexion',
+    logout: 'Déconnexion',
+    loading: 'Chargement...',
+    signingIn: 'Connexion en cours...',
+    
+    // Error messages
+    invalidCredentials: 'E-mail ou mot de passe invalide',
+    networkError: 'Erreur réseau - vérifiez votre connexion',
+    requestTimeout: 'Délai d\'attente - le serveur se réveille peut-être. Réessayez.',
+    serverError: 'Erreur serveur - réessayez plus tard',
+    requiredFields: 'Veuillez remplir tous les champs requis',
+    
+    // Navigation menu items
+    home: 'Accueil',
+    department: 'Département',
+    calendar: 'Calendrier',
+    internships: 'Stages',
+    curriculum: 'Programme',
+    media: 'Médias',
+    language: 'Langue',
+    documents: 'Banque Senior',
+    freshmanGuide: 'Guide Première Année',
+    
+    // Page titles
+    pageTitle: 'Université Haramaya - Gestion du Tourisme et de l\'Hôtellerie',
+    
+    // Department page
+    aboutDepartment: 'À propos du Département',
+    ourMission: 'Notre Mission',
+    ourVision: 'Notre Vision',
+    leadership: 'Direction & Contact',
+    studentMentors: 'Mentors Étudiants',
+    
+    // Internships page
+    internshipsTitle: 'Opportunités de Stage',
+    internshipsDesc: 'Expérience réelle avec des partenaires industriels',
+    loadingInternships: 'Chargement des stages...',
+    viewDetails: 'Voir Détails',
+    applyNow: 'Postuler',
+    location: 'Lieu',
+    duration: 'Durée',
+    deadline: 'Date limite',
+    requirements: 'Exigences',
+    description: 'Description',
+    
+    // Calendar page
+    calendarTitle: 'Calendrier Académique 2026/27 (2019 E.C.)',
+    calendarDesc: 'Calendrier officiel du Bureau du Registraire de l\'Université Haramaya',
+    allEvents: 'Tous',
+    
+    // Curriculum page
+    curriculumTitle: 'Programme d\'Études',
+    curriculumDesc: 'Programme complet de Licence en Arts sur 4 ans',
+    year: 'Année',
+    semester: 'Semestre',
+    courseCode: 'Code du Cours',
+    courseTitle: 'Titre du Cours',
+    credits: 'Crédits',
+    type: 'Type',
+    major: 'Majeur',
+    common: 'Commun',
+    totalCredits: 'Crédits Totaux',
+    academicYear: 'Année Académique',
+    venue: 'Lieu',
+    
+    // Documents/Media page
+    documentsTitle: 'Banque de Documents Senior',
+    documentsDesc: 'Vie du campus, événements et activités du département',
+    photos: 'photos',
+    items: 'éléments',
+    
+    // Freshman Guide page
+    freshmanTitle: 'Guide Première Année',
+    freshmanDesc: 'Tout ce que vous devez savoir en tant que nouvel étudiant',
+    
+    // Common actions
+    close: 'Fermer',
+    next: 'Suivant',
+    previous: 'Précédent',
+    download: 'Télécharger',
+    view: 'Voir'
+  },
+  am: {
+    // Main navigation & branding
+    welcome: 'ወደ ቱሪዝም እና የሆቴል አስተዳደር እንኳን በደህና መጡ',
+    tagline: 'በኢትዮጵያ የቱሪዝም ኢንዱስትሪ ውስጥ ለመማር፣ ለትብብር እና ለሙያዊ እድገት ዲጂታል ማእከልዎ',
+    exploreDept: 'ክፍልን ያስሱ',
+    signIn: 'ግባ',
+    userSignIn: 'የተማሪ መግቢያ',
+    
+    // Stats
+    students: 'ንቁ ተማሪዎች',
+    resources: 'የመማሪያ ግብአቶች',
+    partners: 'የኢንዱስትሪ አጋሮች',
+    sites: 'የስልጠና ቦታዎች',
+    
+    // Hub sections
+    languageHub: 'የቋንቋ ማእከል',
+    languageDesc: 'የእንግሊዝኛ እና የፈረንሳይኛ አስተናጋጅነት ሐረጎችን ይማሩ',
+    seniorDocs: 'የሲኒየር ሰነዶች ባንክ',
+    seniorDesc: 'የኢንዱስትሪ ሂደቶች፣ ቴምፕሌቶች እና አስተዋጽኦዎች',
+    vlogNews: 'ቪሎግ እና ዜናዎች',
+    vlogDesc: 'ከበስተጀርባ እና የክፍል ማሻሻያዎች',
+    learnMore: 'ተጨማሪ ይወቁ',
+    
+    // Footer & legal
+    footer: '© 2026 የሐረማያ ዩኒቨርሲቲ ቱሪዝም እና የሆቴል አስተዳደር መድረክ',
+    
+    // Form labels
+    email: 'ኢሜይል',
+    password: 'የይለፍ ቃል',
+    cancel: 'ሰርዝ',
+    login: 'ግባ',
+    logout: 'ውጣ',
+    loading: 'በመጫን ላይ...',
+    signingIn: 'በመግባት ላይ...',
+    
+    // Error messages
+    invalidCredentials: 'ልክ ያልሆነ ኢሜይል ወይም የይለፍ ቃል',
+    networkError: 'የኔትወርክ ስህተት - ግንኙነትዎን ያረጋግጡ',
+    requestTimeout: 'የጊዜ ገደብ - አገልግሎቱ እየነቃ ሊሆን ይችላል። እባክዎ እንደገና ይሞክሩ።',
+    serverError: 'የአገልግሎት ስህተት - እባክዎ ቆይተው ይሞክሩ',
+    requiredFields: 'እባክዎ ሁሉንም የሚያስፈልጉ መስኮች ይሙሉ',
+    
+    // Navigation menu items
+    home: 'መነሻ',
+    department: 'ክፍል',
+    calendar: 'የቀን መቁጠሪያ',
+    internships: 'ስልጠናዎች',
+    curriculum: 'ሥርዓተ ትምህርት',
+    media: 'ሚዲያ',
+    language: 'ቋንቋ',
+    documents: 'የሲኒየር ባንክ',
+    freshmanGuide: 'የአዲስ ተማሪ መመሪያ',
+    
+    // Page titles
+    pageTitle: 'የሐረማያ ዩኒቨርሲቲ - ቱሪዝም እና የሆቴል አስተዳደር',
+    
+    // Department page
+    aboutDepartment: 'ስለ ክፍል',
+    ourMission: 'የእኛ ተልዕኮ',
+    ourVision: 'የእኛ ራዕይ',
+    leadership: 'አመራር እና አድራሻ',
+    studentMentors: 'የተማሪ አማካሪዎች',
+    
+    // Internships page
+    internshipsTitle: 'የስልጠና እድሎች',
+    internshipsDesc: 'ከኢንዱስትሪ አጋሮች ጋር ተጨባጭ ልምድ',
+    loadingInternships: 'ስልጠናዎችን በመጫን ላይ...',
+    viewDetails: 'ዝርዝሮችን ይመልከቱ',
+    applyNow: 'አሁን ያመልክቱ',
+    location: 'አካባቢ',
+    duration: 'ጊዜ',
+    deadline: 'የማለቂያ ቀን',
+    requirements: 'መስፈርቶች',
+    description: 'መግለጫ',
+    
+    // Calendar page
+    calendarTitle: 'የትምህርት የቀን መቁጠሪያ 2026/27 (2019 ዓ.ም.)',
+    calendarDesc: 'ከሐረማያ ዩኒቨርሲቲ የምዝገባ ቢሮ ይፋዊ የቀን መቁጠሪያ',
+    allEvents: 'ሁሉም',
+    
+    // Curriculum page
+    curriculumTitle: 'ሥርዓተ ትምህርት',
+    curriculumDesc: 'ሙሉ 4-አመት የሥነ ጥበባት ዲግሪ ፕሮግራም',
+    year: 'አመት',
+    semester: 'ሴሚስተር',
+    courseCode: 'የኮርስ ኮድ',
+    courseTitle: 'የኮርስ ርዕስ',
+    credits: 'ክሬዲቶች',
+    type: 'አይነት',
+    major: 'ዋና',
+    common: 'የጋራ',
+    totalCredits: 'ጠቅላላ ክሬዲቶች',
+    academicYear: 'የትምህርት አመት',
+    venue: 'ቦታ',
+    
+    // Documents/Media page
+    documentsTitle: 'የሲኒየር ሰነዶች ባንክ',
+    documentsDesc: 'የካምፓስ ሕይወት፣ ዝግጅቶች እና የክፍል እንቅስቃሴዎች',
+    photos: 'ፎቶዎች',
+    items: 'ንጥሎች',
+    
+    // Freshman Guide page
+    freshmanTitle: 'የአዲስ ተማሪ መመሪያ',
+    freshmanDesc: 'እንደ አዲስ ተማሪ ማወቅ ያለብዎት ሁሉም ነገር',
+    
+    // Common actions
+    close: 'ዝጋ',
+    next: 'ቀጣይ',
+    previous: 'ቀዳሚ',
+    download: 'አውርድ',
+    view: 'ይመልከቱ'
+  },
+  om: {
+    // Main navigation & branding
+    welcome: 'Gara Turizimii fi Bulchiinsa Hoteelaa Baga Nagaan Dhuftan',
+    tagline: 'Barumsa, walta\'iinsa fi guddinaa ogummaa industirii turizimii Itiyoophiyaa keessatti gargaaruuf wiirtuu dijiitaalaa keessan',
+    exploreDept: 'Kutaa Qoradhaa',
+    signIn: 'Seeni',
+    userSignIn: 'Barattoonni Seenaa',
+    
+    // Stats
+    students: 'Barattoonni Sochii',
+    resources: 'Qabeenya Barumsaa',
+    partners: 'Michoonni Industirii',
+    sites: 'Bakka Leenjii',
+    
+    // Hub sections
+    languageHub: 'Wiirtuu Afaan',
+    languageDesc: 'Himoota keessummeessaa Afaan Ingiliffaa fi Faransaayii baruu',
+    seniorDocs: 'Baankii Sanada Angafoota',
+    seniorDesc: 'Adeemsa industirii, template fi gumaacha',
+    vlogNews: 'Vlog fi Oduu',
+    vlogDesc: 'Duuba fi fooyya\'iinsa kutaa',
+    learnMore: 'Dabalataan Baradhu',
+    
+    // Footer & legal
+    footer: '© 2026 Waltajjii Turizimii fi Bulchiinsa Hoteelaa Yuunivarsiitii Haramaayaa',
+    
+    // Form labels
+    email: 'Imeelii',
+    password: 'Jecha Icciitii',
+    cancel: 'Dhiisi',
+    login: 'Seeni',
+    logout: 'Ba\'i',
+    loading: 'Fe\'amaa jira...',
+    signingIn: 'Seenaa jira...',
+    
+    // Error messages
+    invalidCredentials: 'Imeelii ykn jecha icciitii sirrii hin taane',
+    networkError: 'Dogoggora neetworkii - walitti dhufeenya keessan mirkaneessaa',
+    requestTimeout: 'Yeroon darbee jira - sarvareen ka\'aa jiraachuu danda\'a. Irra deebi\'ii yaali.',
+    serverError: 'Dogoggora sarvaraa - booda yaali',
+    requiredFields: 'Naannoo barbaachisoo ta\'an hunda guutuu',
+    
+    // Navigation menu items
+    home: 'Mana',
+    department: 'Kutaa',
+    calendar: 'Barruulee',
+    internships: 'Leenjii',
+    curriculum: 'Sagantaa',
+    media: 'Miidiyaa',
+    language: 'Afaan',
+    documents: 'Baankii Angafaa',
+    freshmanGuide: 'Qajeelfama Barataa Haaraa',
+    
+    // Page titles
+    pageTitle: 'Yuunivarsiitii Haramaayaa - Bulchiinsa Turizimii fi Hoteelaa',
+    
+    // Department page
+    aboutDepartment: 'Waa\'ee Kutaa',
+    ourMission: 'Ergama Keenya',
+    ourVision: 'Mul\'ata Keenya',
+    leadership: 'Hooggansa fi Quunnamtii',
+    studentMentors: 'Gorsitoota Barattootaa',
+    
+    // Internships page
+    internshipsTitle: 'Carraa Leenjii',
+    internshipsDesc: 'Muuxannoo dhugaa michoonni industirii waliin',
+    loadingInternships: 'Leenjii fe\'amaa jira...',
+    viewDetails: 'Ibsa Ilaalii',
+    applyNow: 'Ammuma Iyyannaa Galchi',
+    location: 'Bakka',
+    duration: 'Yeroo',
+    deadline: 'Guyyaa Dhumaatii',
+    requirements: 'Ulaagaalee',
+    description: 'Ibsa',
+    
+    // Calendar page
+    calendarTitle: 'Barruulee Barnootaa 2026/27 (2019 E.C.)',
+    calendarDesc: 'Barruulee ogeeffannoo Waajjira Galmee Yuunivarsiitii Haramaayaa',
+    allEvents: 'Hunda',
+    
+    // Curriculum page
+    curriculumTitle: 'Sagantaa Barnootaa',
+    curriculumDesc: 'Sagantaa Digirii Aartii waggaa 4 guutuumsaa',
+    year: 'Waggaa',
+    semester: 'Semesteraa',
+    courseCode: 'Koodii Koorsii',
+    courseTitle: 'Mataduree Koorsii',
+    credits: 'Kireediitii',
+    type: 'Gosa',
+    major: 'Ijoo',
+    common: 'Waliigalaa',
+    totalCredits: 'Kireediitii Waliigalaa',
+    academicYear: 'Waggaa Barnootaa',
+    venue: 'Bakka',
+    
+    // Documents/Media page
+    documentsTitle: 'Baankii Sanada Angafaa',
+    documentsDesc: 'Jireenyaa kampasii, taateewwan fi sochii kutaa',
+    photos: 'suuraa',
+    items: 'meeshaalee',
+    
+    // Freshman Guide page
+    freshmanTitle: 'Qajeelfama Barataa Haaraa',
+    freshmanDesc: 'Wanti barataa haaraa ta\'uudhaan beekuu qabdan hunda',
+    
+    // Common actions
+    close: 'Cufi',
+    next: 'Itti Aanuu',
+    previous: 'Dura',
+    download: 'Buufadhu',
+    view: 'Ilaalii'
+  },
+  ar: {
+    // Main navigation & branding
+    welcome: 'مرحباً بكم في السياحة وإدارة الفنادق',
+    tagline: 'مركزك الرقمي للتعلم والتعاون والنمو المهني في صناعة السياحة الإثيوبية',
+    exploreDept: 'استكشف القسم',
+    signIn: 'تسجيل الدخول',
+    userSignIn: 'دخول الطلاب',
+    
+    // Stats
+    students: 'الطلاب النشطون',
+    resources: 'موارد التعلم',
+    partners: 'شركاء الصناعة',
+    sites: 'مواقع التدريب',
+    
+    // Hub sections
+    languageHub: 'مركز اللغات',
+    languageDesc: 'إتقان عبارات الضيافة بالإنجليزية والفرنسية',
+    seniorDocs: 'بنك وثائق الكبار',
+    seniorDesc: 'إجراءات الصناعة والقوالب والمساهمات',
+    vlogNews: 'المدونة والأخبار',
+    vlogDesc: 'من وراء الكواليس وتحديثات القسم',
+    learnMore: 'اعرف المزيد',
+    
+    // Footer & legal
+    footer: '© 2026 منصة السياحة وإدارة الفنادق - جامعة هرمايا',
+    
+    // Form labels
+    email: 'البريد الإلكتروني',
+    password: 'كلمة المرور',
+    cancel: 'إلغاء',
+    login: 'دخول',
+    logout: 'خروج',
+    loading: 'جاري التحميل...',
+    signingIn: 'جاري تسجيل الدخول...',
+    
+    // Error messages
+    invalidCredentials: 'بريد إلكتروني أو كلمة مرور غير صحيحة',
+    networkError: 'خطأ في الشبكة - يرجى التحقق من اتصالك',
+    requestTimeout: 'انتهت مهلة الطلب - قد يكون الخادم قيد التشغيل. حاول مرة أخرى.',
+    serverError: 'خطأ في الخادم - حاول مرة أخرى لاحقاً',
+    requiredFields: 'يرجى ملء جميع الحقول المطلوبة',
+    
+    // Navigation menu items
+    home: 'الرئيسية',
+    department: 'القسم',
+    calendar: 'التقويم',
+    internships: 'التدريب',
+    curriculum: 'المنهج',
+    media: 'الوسائط',
+    language: 'اللغة',
+    documents: 'بنك الكبار',
+    freshmanGuide: 'دليل الطالب الجديد',
+    
+    // Page titles
+    pageTitle: 'جامعة هرمايا - إدارة السياحة والفنادق',
+    
+    // Department page
+    aboutDepartment: 'عن القسم',
+    ourMission: 'مهمتنا',
+    ourVision: 'رؤيتنا',
+    leadership: 'القيادة والاتصال',
+    studentMentors: 'الموجهون الطلابيون',
+    
+    // Internships page
+    internshipsTitle: 'فرص التدريب',
+    internshipsDesc: 'خبرة حقيقية مع شركاء الصناعة',
+    loadingInternships: 'جاري تحميل التدريبات...',
+    viewDetails: 'عرض التفاصيل',
+    applyNow: 'قدم الآن',
+    location: 'الموقع',
+    duration: 'المدة',
+    deadline: 'الموعد النهائي',
+    requirements: 'المتطلبات',
+    description: 'الوصف',
+    
+    // Calendar page
+    calendarTitle: 'التقويم الأكاديمي 2026/27 (2019 ه.ج.)',
+    calendarDesc: 'التقويم الرسمي من مكتب المسجل بجامعة هرمايا',
+    allEvents: 'الكل',
+    
+    // Curriculum page
+    curriculumTitle: 'المنهج الدراسي',
+    curriculumDesc: 'برنامج بكالوريوس الآداب الكامل لمدة 4 سنوات',
+    year: 'السنة',
+    semester: 'الفصل الدراسي',
+    courseCode: 'رمز المقرر',
+    courseTitle: 'عنوان المقرر',
+    credits: 'الساعات المعتمدة',
+    type: 'النوع',
+    major: 'تخصص',
+    common: 'عام',
+    totalCredits: 'إجمالي الساعات المعتمدة',
+    academicYear: 'العام الأكاديمي',
+    venue: 'المكان',
+    
+    // Documents/Media page
+    documentsTitle: 'بنك وثائق الكبار',
+    documentsDesc: 'حياة الحرم الجامعي والفعاليات وأنشطة القسم',
+    photos: 'صور',
+    items: 'عناصر',
+    
+    // Freshman Guide page
+    freshmanTitle: 'دليل الطالب الجديد',
+    freshmanDesc: 'كل ما تحتاج معرفته كطالب جديد',
+    
+    // Common actions
+    close: 'إغلاق',
+    next: 'التالي',
+    previous: 'السابق',
+    download: 'تحميل',
+    view: 'عرض'
+  }
+};
     signIn: 'Sign In',
     userSignIn: 'Student Sign In',
     students: 'Active Students',
@@ -240,7 +797,7 @@ const translations = {
     vlogNews: 'Vlog & News',
     vlogDesc: 'Behind-the-scenes and department updates',
     learnMore: 'Learn More',
-    footer: '© 2026 Haramaya University Tourism & Hospitality Platform',
+    footer: '© 2026 Haramaya University Tourism & Hotel Management Platform',
     email: 'Email',
     password: 'Password',
     cancel: 'Cancel',
@@ -262,10 +819,10 @@ const translations = {
     media: 'Media',
     freshmanGuide: 'Freshman Guide',
     // Document title
-    pageTitle: 'Haramaya University - Tourism & Hospitality Management'
+    pageTitle: 'Haramaya University - Tourism & Hotel Management'
   },
   fr: {
-    welcome: 'Bienvenue au Tourisme et Hôtellerie',
+    welcome: 'Bienvenue au Tourisme et Gestion Hôtelière',
     tagline: 'Votre hub numérique pour l\'apprentissage, la collaboration et la croissance professionnelle dans l\'industrie touristique éthiopienne',
     exploreDept: 'Explorer le Département',
     signIn: 'Se Connecter',
@@ -281,7 +838,7 @@ const translations = {
     vlogNews: 'Vlog et Actualités',
     vlogDesc: 'Coulisses et mises à jour du département',
     learnMore: 'En Savoir Plus',
-    footer: '© 2026 Plateforme Tourisme et Hôtellerie Université Haramaya',
+    footer: '© 2026 Plateforme Tourisme et Gestion Hôtelière Université Haramaya',
     email: 'E-mail',
     password: 'Mot de passe',
     cancel: 'Annuler',
@@ -303,7 +860,7 @@ const translations = {
     pageTitle: 'Université Haramaya - Gestion du Tourisme et de l\'Hôtellerie'
   },
   am: {
-    welcome: 'ወደ ቱሪዝም እና አስተናጋጅነት እንኳን በደህና መጡ',
+    welcome: 'ወደ ቱሪዝም እና የሆቴል አስተዳደር እንኳን በደህና መጡ',
     tagline: 'በኢትዮጵያ የቱሪዝም ኢንዱስትሪ ውስጥ ለመማር፣ ለትብብር እና ለሙያዊ እድገት ዲጂታል ማእከልዎ',
     exploreDept: 'ክፍልን ያስሱ',
     signIn: 'ግባ',
@@ -319,7 +876,7 @@ const translations = {
     vlogNews: 'ቪሎግ እና ዜናዎች',
     vlogDesc: 'ከበስተጀርባ እና የክፍል ማሻሻያዎች',
     learnMore: 'ተጨማሪ ይወቁ',
-    footer: '© 2026 የሐረማያ ዩኒቨርሲቲ ቱሪዝም እና አስተናጋጅነት መድረክ',
+    footer: '© 2026 የሐረማያ ዩኒቨርሲቲ ቱሪዝም እና የሆቴል አስተዳደር መድረክ',
     email: 'ኢሜይል',
     password: 'የይለፍ ቃል',
     cancel: 'ሰርዝ',
@@ -338,7 +895,7 @@ const translations = {
     curriculum: 'ሥርዓተ ትምህርት',
     media: 'ሚዲያ',
     freshmanGuide: 'የአዲስ ተማሪ መመሪያ',
-    pageTitle: 'የሐረማያ ዩኒቨርሲቲ - ቱሪዝም እና አስተናጋጅነት አስተዳደር'
+    pageTitle: 'የሐረማያ ዩኒቨርሲቲ - ቱሪዝም እና የሆቴል አስተዳደር'
   },
   om: {
     welcome: 'Gara Turizimii fi Keessummeessaatti Baga Nagaan Dhuftan',
@@ -441,7 +998,27 @@ function toggleTheme() {
   localStorage.setItem('theme', !isDark ? 'dark' : 'light');
 }
 
-// Language toggle - cycle through all 5 languages
+// Update navigation menu translations
+function updateNavigationLabels() {
+  const navItems = {
+    navHome: 'home',
+    navDepartment: 'department',
+    navCurriculum: 'curriculum',
+    navInternships: 'internships',
+    navLanguage: 'language',
+    navDocuments: 'documents',
+    navFreshman: 'freshmanGuide'
+  };
+  
+  Object.entries(navItems).forEach(([id, key]) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent = t(key);
+    }
+  });
+}
+
+// Language toggle - cycle through all 5 languages and update entire UI
 function toggleLanguage() {
   const currentIndex = languages.findIndex(l => l.code === currentLang);
   const nextIndex = (currentIndex + 1) % languages.length;
@@ -469,6 +1046,9 @@ function toggleLanguage() {
   
   // Update auth button label
   updateAuthButton();
+  
+  // Update navigation menu
+  updateNavigationLabels();
   
   // Re-render current page to apply translations
   showPage(currentPage);
@@ -947,7 +1527,7 @@ function getLandingPage() {
               <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
                 <img src="/media/logo.png" alt="HU" style="width: 48px; height: 48px; border-radius: 0.5rem;" onerror="this.src='/media/hu-emblem.svg';">
                 <div>
-                  <div style="font-weight: 700; font-family: 'Inter', sans-serif;">Tourism & Hospitality</div>
+                  <div style="font-weight: 700; font-family: 'Inter', sans-serif;">Tourism & Hotel Management</div>
                   <div style="font-size: 0.75rem; color: rgb(var(--text-tertiary)); font-family: 'Inter', sans-serif;">Haramaya University</div>
                 </div>
               </div>
@@ -2452,6 +3032,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (langLabel) {
     langLabel.textContent = currentLangObj.name;
   }
+  
+  // Update navigation labels
+  updateNavigationLabels();
   
   // Arrow hover effects
   const arrows = document.querySelectorAll('.showcase-arrow');
