@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, GraduationCap, MessageCircle } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Download, FileText, GraduationCap, MessageCircle } from 'lucide-react';
 import { AppShell } from './layouts/AppShell';
 import { AdminVerificationQueue } from './components/AdminVerificationQueue';
 import { useAuthStore } from './stores/authStore';
@@ -12,6 +12,7 @@ import FreshmanGuide from './pages/FreshmanGuide';
 import CurriculumPage from './pages/Curriculum';
 import InternshipsPage from './pages/Internships';
 import { seniorStudents } from './data/departmentPeople';
+import { api } from './services/api';
 
 type Page = 'home' | 'language' | 'senior-docs' | 'curriculum' | 'internships' | 'freshman-guide';
 
@@ -171,6 +172,7 @@ function HomePage({ t, onSignIn }: {
       </StoryBand>
 
       <div className="container-custom">
+        <DepartmentUploadsSection />
         <section className="mt-14 border-t border-border pt-10">
           <p className="editorial-kicker">Student connection</p>
           <h2 className="editorial-title mt-2 text-3xl">{t('home.studentMentors')}</h2>
@@ -190,6 +192,84 @@ function HomePage({ t, onSignIn }: {
         </section>
       </div>
     </div>
+  );
+}
+
+interface UploadedMediaItem {
+  id: string;
+  title: string;
+  description?: string;
+  path: string;
+  mimeType?: string;
+  filename?: string;
+  uploadedAt?: string;
+}
+
+function DepartmentUploadsSection() {
+  const navigate = useNavigate();
+  const [items, setItems] = useState<UploadedMediaItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/files/senior-docs/photos')
+      .then((res) => {
+        if (active && res.data?.success && Array.isArray(res.data.data)) {
+          setItems(res.data.data.slice(0, 8));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (items.length === 0) return null;
+
+  return (
+    <section className="mt-14 border-t border-border pt-10" aria-label="Uploaded Department Media">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="editorial-kicker">Department resources</p>
+          <h2 className="editorial-title mt-2 text-3xl">Uploaded Department Media</h2>
+        </div>
+        <button type="button" onClick={() => navigate('/senior-docs')} className="btn btn-secondary">
+          View all in Senior Docs Bank
+        </button>
+      </div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((item) => {
+          const mime = item.mimeType || '';
+          const ext = (item.filename || '').split('.').pop()?.toLowerCase() || '';
+          const isImage = mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext);
+          const isVideo = mime.startsWith('video/') || ['mp4', 'webm', 'mov'].includes(ext);
+          return (
+            <article key={item.id} className="card flex flex-col gap-3 p-4">
+              {isImage ? (
+                <img src={item.path} alt={item.title} className="aspect-square w-full rounded-lg object-cover" />
+              ) : isVideo ? (
+                <video src={item.path} controls preload="metadata" playsInline className="aspect-video w-full rounded-lg bg-black object-cover" />
+              ) : (
+                <a
+                  href={item.path}
+                  download={item.filename || item.title}
+                  className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-border p-4 text-center text-sm font-medium hover:border-primary-500"
+                >
+                  <FileText className="h-8 w-8 text-primary-600" />
+                  <span className="line-clamp-2">{item.filename || item.title}</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-primary-600">
+                    <Download className="h-3.5 w-3.5" />Download
+                  </span>
+                </a>
+              )}
+              <div>
+                <h3 className="font-medium text-text-primary">{item.title}</h3>
+                {item.description && <p className="mt-1 line-clamp-2 text-xs text-text-secondary">{item.description}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

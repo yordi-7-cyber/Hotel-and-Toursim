@@ -416,7 +416,7 @@ export default function SeniorDocsBank() {
                       ) : photo.type === 'video' ? (
                         <video src={photo.path} controls preload="metadata" playsInline className="aspect-video w-full rounded-lg bg-black object-cover" aria-label={photo.title} />
                       ) : (
-                        <a href={photo.path} target="_blank" rel="noreferrer" className="flex aspect-square items-center justify-center gap-2 rounded-lg border border-border p-4 text-sm font-medium hover:border-primary-500">
+                        <a href={photo.path} download={uploaded?.filename || photo.title} className="flex aspect-square items-center justify-center gap-2 rounded-lg border border-border p-4 text-sm font-medium hover:border-primary-500">
                           <FileText className="h-6 w-6 text-primary-600" />{photo.title}
                         </a>
                       )}
