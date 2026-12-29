@@ -18,23 +18,22 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        sync: false  # Set manually in Render dashboard
+        sync: false
       - key: DATABASE_URL
-        sync: false  # Set manually in Render dashboard
+        sync: false
     healthCheckPath: /health
 
   # Frontend Static Site
   - type: web
     name: haramaya-tourism-frontend
     runtime: static
-    region: oregon
     plan: free
     rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false  # Set to backend URL in Render dashboard
+        sync: false
     routes:
       - type: rewrite
         source: /*
