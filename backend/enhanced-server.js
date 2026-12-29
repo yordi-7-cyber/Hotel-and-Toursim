@@ -310,7 +310,6 @@ app.use((err, req, res, next) => {
   console.error('Server error:', err.stack);
   res.status(500).json({ message: 'Internal server error', error: process.env.NODE_ENV === 'development' ? err.message : undefined });
 });
-});
 
 // For Vercel serverless functions
 if (process.env.VERCEL) {

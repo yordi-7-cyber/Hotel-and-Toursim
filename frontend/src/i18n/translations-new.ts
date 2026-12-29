@@ -320,7 +320,7 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
       title: 'Freshman Guide',
       eyebrow: 'FRESHMAN ORIENTATION & ACADEMIC ROADMAP • HARAMAYA UNIVERSITY',
       heroTitle: "Your Journey to Shape Ethiopia's Hospitality Future Starts Here.",
-      welcomeParagraph1: 'Welcome to Haramaya University and to a community ready to help you find your place in tourism and hospitality. Your first year is a beginning: a chance to build confidence, curiosity, and the habits that will carry you through a rewarding academic journey.',
+      welcomeParagraph1: 'Welcome to Haramaya University and to a community ready to help you find your place in tourism and hotel management. Your first year is a beginning: a chance to build confidence, curiosity, and the habits that will carry you through a rewarding academic journey.',
       welcomeParagraph2: "Across four years, you will connect the story of Ethiopia's destinations with the craft of thoughtful service. You will learn alongside classmates, faculty, and industry partners, and put your knowledge to work through practical learning and field placements.",
       welcomeParagraph3: 'Ask questions, make use of the support around you, and stay open to every experience. The people and places you encounter here can help shape a more welcoming, sustainable future for the country and for you.',
       facultySignature: '— Faculty of Tourism & Hotel Management, College of Social Sciences & Humanities',

@@ -64,7 +64,7 @@ export default function InternshipsPage({ onSignIn }: { onSignIn: () => void }) 
           merged.set(placement.opportunity_id, {
             ...placement,
             location: placement.location || 'Location details pending',
-            sector: placement.sector || 'Tourism & Hospitality',
+            sector: placement.sector || 'Tourism and Hotel Management',
             description: placement.description || '',
             eligibility: placement.eligibility || 'Contact the department for eligibility details.',
           });

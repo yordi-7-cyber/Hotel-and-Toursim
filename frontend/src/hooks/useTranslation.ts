@@ -35,8 +35,10 @@ const useLanguageStore = create<LanguageState>((set) => ({
 export function useTranslation() {
   const { language, setLanguage } = useLanguageStore();
 
+  // The page always renders English; Google Translate then translates the whole page
+  // into the selected language, so text is never translated twice.
   const t = (key: string, params?: Record<string, string | number>): string => {
-    const translation = getTranslation(language, key);
+    const translation = getTranslation('en', key);
     if (params) {
       return formatTranslation(translation, params);
     }
