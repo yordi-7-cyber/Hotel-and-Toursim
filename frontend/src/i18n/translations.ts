@@ -122,7 +122,7 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
     },
     home: {
       campusHighlights: 'Campus highlights',
-      heroTitle: 'Welcome to Tourism & Hospitality',
+      heroTitle: 'Welcome to Tourism and Hotel Management',
       heroDescription: 'Education for responsible tourism, thoughtful service, and Ethiopia’s next generation of hospitality leaders.',
       exploreDepartment: 'Explore Department',
       programDossier: 'Program dossier',
@@ -298,7 +298,7 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
     },
     home: {
       campusHighlights: 'የግቢ ዝግጅቶች',
-      heroTitle: 'ወደ ቱሪዝምና አቀባበል እንኳን በደህና መጡ',
+      heroTitle: 'ወደ ቱሪዝምና ሆቴል ማኔጅመንት እንኳን በደህና መጡ',
       heroDescription: 'ለኃላፊነት ያለው ቱሪዝምና ሙያዊ አገልግሎት የሚያዘጋጅ ትምህርት።',
       exploreDepartment: 'የትምህርት ክፍሉን ይመልከቱ',
       programDossier: 'የፕሮግራሙ መግለጫ',
@@ -324,7 +324,7 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
     },
     home: {
       campusHighlights: 'Waxyaabaha ka socda jaamacadda',
-      heroTitle: 'Ku soo dhawoow Dalxiiska iyo Martigelinta',
+      heroTitle: 'Ku soo dhawoow Maamulka Dalxiiska iyo Huteelada',
       heroDescription: 'Waxbarasho u diyaarinaysa jiilka cusub ee xirfadlayaasha dalxiiska iyo adeegga Itoobiya.',
       exploreDepartment: 'Baadh waaxda',
       programDossier: 'Macluumaadka barnaamijka',
@@ -350,7 +350,7 @@ export const translations: Record<Language, DeepPartial<Translations>> = {
     },
     home: {
       campusHighlights: 'Sochiiwwan mooraa',
-      heroTitle: 'Baga gara Turizimii fi Keessummeessatti nagaan dhuftan',
+      heroTitle: 'Baga gara Bulchiinsa Turizimii fi Hoteelatti nagaan dhuftan',
       heroDescription: 'Barnoota turizimii itti gaafatamummaa qabuufi tajaajila ogummaa qopheessu.',
       exploreDepartment: 'Muummee daawwadhaa',
       programDossier: 'Ibsa sagantaa',
