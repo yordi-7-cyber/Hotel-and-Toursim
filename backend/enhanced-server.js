@@ -1,0 +1,214 @@
+// Mock server for Vercel deployment - CommonJS format
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Mock data - 29 academic calendar events for 2019 E.C.
+const calendarEvents = [
+  { id: 1, title: 'Registration for Freshman Students', date: '2026-09-01', category: 'registration' },
+  { id: 2, title: 'Registration for Continuing Students', date: '2026-09-02', category: 'registration' },
+  { id: 3, title: 'Late Registration (with penalty)', date: '2026-09-08', category: 'registration' },
+  { id: 4, title: 'Add/Drop Period Begins', date: '2026-09-02', category: 'academic' },
+  { id: 5, title: 'Add/Drop Period Ends', date: '2026-09-15', category: 'academic' },
+  { id: 6, title: 'Classes Begin - Semester I', date: '2026-09-02', category: 'academic' },
+  { id: 7, title: 'Mid-Term Exams - Semester I', date: '2026-10-20', category: 'exam' },
+  { id: 8, title: 'Final Exams Begin - Semester I', date: '2026-12-15', category: 'exam' },
+  { id: 9, title: 'Final Exams End - Semester I', date: '2027-01-10', category: 'exam' },
+  { id: 10, title: 'Semester I Break Begins', date: '2027-01-11', category: 'holiday' },
+  { id: 11, title: 'Semester I Break Ends', date: '2027-02-07', category: 'holiday' },
+  { id: 12, title: 'Registration for Semester II', date: '2027-02-08', category: 'registration' },
+  { id: 13, title: 'Classes Begin - Semester II', date: '2027-02-10', category: 'academic' },
+  { id: 14, title: 'Add/Drop Period - Semester II', date: '2027-02-10', category: 'academic' },
+  { id: 15, title: 'Mid-Term Exams - Semester II', date: '2027-03-25', category: 'exam' },
+  { id: 16, title: 'Final Exams Begin - Semester II', date: '2027-05-20', category: 'exam' },
+  { id: 17, title: 'Final Exams End - Semester II', date: '2027-06-15', category: 'exam' },
+  { id: 18, title: 'Summer Break Begins', date: '2027-06-16', category: 'holiday' },
+  { id: 19, title: 'Graduation Ceremony', date: '2027-07-15', category: 'ceremony' },
+  { id: 20, title: 'Ethiopian New Year Holiday', date: '2026-09-11', category: 'holiday' },
+  { id: 21, title: 'Finding of the True Cross (Meskel)', date: '2026-09-27', category: 'holiday' },
+  { id: 22, title: 'Ethiopian Christmas (Genna)', date: '2027-01-07', category: 'holiday' },
+  { id: 23, title: 'Epiphany (Timkat)', date: '2027-01-19', category: 'holiday' },
+  { id: 24, title: 'Adwa Victory Day', date: '2027-03-02', category: 'holiday' },
+  { id: 25, title: 'Good Friday', date: '2027-04-25', category: 'holiday' },
+  { id: 26, title: 'Easter Sunday', date: '2027-04-27', category: 'holiday' },
+  { id: 27, title: 'International Labour Day', date: '2027-05-01', category: 'holiday' },
+  { id: 28, title: 'Patriots Victory Day', date: '2027-05-05', category: 'holiday' },
+  { id: 29, title: 'Derg Downfall Day', date: '2027-05-28', category: 'holiday' }
+];
+
+// Mock internships
+const internships = [
+  {
+    id: 1,
+    title: 'Hotel Operations Internship',
+    organization: 'Harar Ras Hotel',
+    location: 'Harar',
+    duration: '3 months',
+    deadline: '2027-03-15',
+    description: 'Front desk, housekeeping, and food & beverage operations',
+    requirements: 'Year 3 or 4 students, 3.0+ GPA'
+  },
+  {
+    id: 2,
+    title: 'Tour Guide Internship',
+    organization: 'Ethiopian Rift Valley Safaris',
+    location: 'Awash National Park',
+    duration: '2 months',
+    deadline: '2027-04-01',
+    description: 'Wildlife tour guiding and customer service',
+    requirements: 'Year 2+ students, good communication skills'
+  },
+  {
+    id: 3,
+    title: 'Event Management Internship',
+    organization: 'Dire Dawa Conference Center',
+    location: 'Dire Dawa',
+    duration: '4 months',
+    deadline: '2027-02-28',
+    description: 'Conference planning, coordination, and execution',
+    requirements: 'Year 3+ students, organizational skills'
+  }
+];
+
+// Mock curriculum - Full 4-year program
+const curriculum = {
+  year2: {
+    semesterI: [
+      { code: 'ToHM-2101', title: 'Principles of Tourism', credits: 3, type: 'major' },
+      { code: 'ToHM-2102', title: 'Food and Beverage Management I', credits: 3, type: 'major' },
+      { code: 'ToHM-2103', title: 'Front Office Operations', credits: 3, type: 'major' },
+      { code: 'ToHM-2104', title: 'Housekeeping Management', credits: 3, type: 'major' },
+      { code: 'EnLa-2101', title: 'Communicative English Skills II', credits: 3, type: 'common' },
+      { code: 'Math-2101', title: 'Business Mathematics', credits: 3, type: 'common' }
+    ],
+    semesterII: [
+      { code: 'ToHM-2201', title: 'Tourism Geography', credits: 3, type: 'major' },
+      { code: 'ToHM-2202', title: 'Food and Beverage Management II', credits: 3, type: 'major' },
+      { code: 'ToHM-2203', title: 'Hotel Accounting', credits: 3, type: 'major' },
+      { code: 'ToHM-2204', title: 'Introduction to Hospitality Management', credits: 3, type: 'major' },
+      { code: 'Econ-2201', title: 'Principles of Economics', credits: 3, type: 'common' },
+      { code: 'Stat-2201', title: 'Introduction to Statistics', credits: 3, type: 'common' }
+    ]
+  },
+  year3: {
+    semesterI: [
+      { code: 'ToHM-3101', title: 'Tour Guiding and Interpretation', credits: 3, type: 'major' },
+      { code: 'ToHM-3102', title: 'Restaurant Management', credits: 3, type: 'major' },
+      { code: 'ToHM-3103', title: 'Hotel Engineering and Maintenance', credits: 3, type: 'major' },
+      { code: 'ToHM-3104', title: 'Tourism Marketing', credits: 3, type: 'major' },
+      { code: 'Mgmt-3101', title: 'Principles of Management', credits: 3, type: 'common' },
+      { code: 'Acct-3101', title: 'Financial Accounting', credits: 3, type: 'common' }
+    ],
+    semesterII: [
+      { code: 'ToHM-3201', title: 'Cultural and Heritage Tourism', credits: 3, type: 'major' },
+      { code: 'ToHM-3202', title: 'Event and Conference Management', credits: 3, type: 'major' },
+      { code: 'ToHM-3203', title: 'Hotel and Restaurant Design', credits: 3, type: 'major' },
+      { code: 'ToHM-3204', title: 'Tourism Policy and Planning', credits: 3, type: 'major' },
+      { code: 'EnLa-3201', title: 'Technical Writing and Communication', credits: 3, type: 'common' },
+      { code: 'Info-3201', title: 'Management Information Systems', credits: 3, type: 'common' }
+    ]
+  },
+  year4: {
+    semesterI: [
+      { code: 'ToHM-4101', title: 'Strategic Management in Tourism', credits: 3, type: 'major' },
+      { code: 'ToHM-4102', title: 'Sustainable Tourism Development', credits: 3, type: 'major' },
+      { code: 'ToHM-4103', title: 'Tourism and Hospitality Law', credits: 3, type: 'major' },
+      { code: 'ToHM-4104', title: 'Human Resource Management in Hospitality', credits: 3, type: 'major' },
+      { code: 'ToHM-4105', title: 'Tourism Economics', credits: 3, type: 'major' },
+      { code: 'Entr-4101', title: 'Entrepreneurship in Tourism', credits: 3, type: 'common' }
+    ],
+    semesterII: [
+      { code: 'ToHM-4201', title: 'Senior Research Project', credits: 6, type: 'major' },
+      { code: 'ToHM-4202', title: 'Field Internship', credits: 6, type: 'major' },
+      { code: 'ToHM-4203', title: 'Tourism and Hospitality Trends', credits: 3, type: 'major' },
+      { code: 'ToHM-4204', title: 'Quality Management in Hospitality', credits: 3, type: 'major' }
+    ]
+  }
+};
+
+// Routes
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Mock server running' });
+});
+
+app.get('/api/calendar', (req, res) => {
+  res.json(calendarEvents);
+});
+
+app.get('/api/internships', (req, res) => {
+  res.json(internships);
+});
+
+app.get('/api/curriculum', (req, res) => {
+  res.json(curriculum);
+});
+
+app.get('/api/curriculum/:year', (req, res) => {
+  const { year } = req.params;
+  const yearData = curriculum[year];
+  if (yearData) {
+    res.json(yearData);
+  } else {
+    res.status(404).json({ error: 'Year not found' });
+  }
+});
+
+// Mock auth endpoints
+app.post('/api/auth/login', (req, res) => {
+  const { email, password } = req.body;
+  
+  // Mock authentication (localhost only in production)
+  if (email === 'student@haramaya.edu' && password === 'student123') {
+    res.json({
+      token: 'mock-student-token',
+      user: { id: 1, email, role: 'student', name: 'Test Student' }
+    });
+  } else if (email === 'admin@haramaya.edu' && password === 'admin123') {
+    res.json({
+      token: 'mock-admin-token',
+      user: { id: 2, email, role: 'admin', name: 'Test Admin' }
+    });
+  } else {
+    res.status(401).json({ error: 'Invalid credentials' });
+  }
+});
+
+app.post('/api/auth/register', (req, res) => {
+  const { email, password, fullName, studentId } = req.body;
+  
+  // Mock registration
+  res.status(201).json({
+    message: 'Registration successful',
+    user: { id: Date.now(), email, role: 'student', name: fullName }
+  });
+});
+
+// Catch-all for undefined routes
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// Error handler
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+// For Vercel serverless functions
+if (process.env.VERCEL) {
+  module.exports = app;
+} else {
+  // For local development
+  app.listen(PORT, () => {
+    console.log(`Mock server running on port ${PORT}`);
+    console.log(`Calendar events: ${calendarEvents.length}`);
+    console.log(`Internships: ${internships.length}`);
+    console.log(`Curriculum years: ${Object.keys(curriculum).length}`);
+  });
+}

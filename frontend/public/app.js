@@ -1817,15 +1817,13 @@ showPage(currentPage);
 // Fetch internships from backend
 async function loadRealInternships() {
   try {
-    const response = await fetch(`${API_URL}/api/v1/internships`);
-    const result = await response.json();
+    const response = await fetch(`${API_URL}/api/internships`);
+    const internships = await response.json();
     
-    if (result.success) {
-      const internships = result.data;
-      const container = document.getElementById('internshipsContainer');
-      
-      if (container) {
-        container.innerHTML = internships.map(intern => `
+    const container = document.getElementById('internshipsContainer');
+    
+    if (container && Array.isArray(internships)) {
+      container.innerHTML = internships.map(intern => `
           <div class="card" style="overflow: hidden;">
             <div style="padding: 1.5rem;">
               <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
@@ -1853,11 +1851,11 @@ async function loadRealInternships() {
               </p>
               
               <div style="display: flex; gap: 0.75rem;">
-                <button class="btn btn-primary" onclick="showInternshipDetails('${intern.opportunity_id}')">
+                <button class="btn btn-primary" onclick="showInternshipDetails(${intern.id})">
                   View Details
                 </button>
                 ${currentUser ? `
-                  <button class="btn btn-secondary" onclick="showApplyModal('${intern.opportunity_id}')">
+                  <button class="btn btn-secondary" onclick="showApplyModal(${intern.id})">
                     Apply Now
                   </button>
                 ` : ''}
@@ -1865,7 +1863,6 @@ async function loadRealInternships() {
             </div>
           </div>
         `).join('');
-      }
     }
   } catch (error) {
     console.error('Failed to load internships:', error);
@@ -1875,11 +1872,11 @@ async function loadRealInternships() {
 // Show internship detail modal
 async function showInternshipDetails(id) {
   try {
-    const response = await fetch(`${API_URL}/api/v1/internships/${id}`);
-    const result = await response.json();
+    const response = await fetch(`${API_URL}/api/internships`);
+    const internships = await response.json();
+    const intern = internships.find(i => i.id === id);
     
-    if (result.success) {
-      const intern = result.data;
+    if (intern) {
       const modal = document.createElement('div');
       modal.className = 'modal';
       modal.innerHTML = `
@@ -1932,7 +1929,7 @@ async function showInternshipDetails(id) {
           </div>
           
           ${currentUser ? `
-            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="this.closest('.modal').remove(); showApplyModal('${intern.opportunity_id}')">
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="this.closest('.modal').remove(); showApplyModal(${intern.id})">
               Apply for This Internship
             </button>
           ` : `
@@ -2008,61 +2005,57 @@ function showApplyModal(opportunityId) {
 // Load real calendar
 async function loadRealCalendar() {
   try {
-    const response = await fetch(`${API_URL}/api/v1/calendar`);
-    const result = await response.json();
+    const response = await fetch(`${API_URL}/api/calendar`);
+    const events = await response.json();
     
-    if (result.success) {
-      const events = result.data;
-      const container = document.getElementById('calendarContainer');
-      
-      if (container) {
-        const eventTypes = {
-          'Registration': { color: 'blue', emoji: '📝' },
-          'Classes': { color: 'green', emoji: '📚' },
-          'Mid-Exam': { color: 'orange', emoji: '📝' },
-          'Final Exam': { color: 'red', emoji: '📄' },
-          'Holiday': { color: 'purple', emoji: '🏖️' },
-          'Department Event': { color: 'teal', emoji: '🎉' },
-          'Internship': { color: 'indigo', emoji: '💼' }
+    const container = document.getElementById('calendarContainer');
+    
+    if (container && Array.isArray(events)) {
+        const categoryMap = {
+          'registration': { label: 'Registration', color: 'blue', emoji: '📝' },
+          'academic': { label: 'Academic', color: 'green', emoji: '📚' },
+          'exam': { label: 'Exams', color: 'orange', emoji: '📄' },
+          'holiday': { label: 'Holiday', color: 'purple', emoji: '🏖️' },
+          'ceremony': { label: 'Ceremony', color: 'teal', emoji: '🎉' }
         };
         
         container.innerHTML = `
           <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
             <button class="btn btn-sm" style="background: rgba(var(--primary-500), 0.1); color: rgb(var(--primary-600));" onclick="filterCalendar('all')">All (${events.length})</button>
-            ${Object.keys(eventTypes).map(type => {
-              const count = events.filter(e => e.event_type === type).length;
-              return count ? `<button class="btn btn-sm btn-secondary" onclick="filterCalendar('${type}')">${eventTypes[type].emoji} ${type} (${count})</button>` : '';
+            ${Object.keys(categoryMap).map(cat => {
+              const count = events.filter(e => e.category === cat).length;
+              const info = categoryMap[cat];
+              return count ? `<button class="btn btn-sm btn-secondary" onclick="filterCalendar('${cat}')">${info.emoji} ${info.label} (${count})</button>` : '';
             }).join('')}
           </div>
           
           <div id="eventsList">
-            ${events.map(event => `
-              <div class="card event-card" data-type="${event.event_type}" style="padding: 1rem; margin-bottom: 1rem;">
+            ${events.map(event => {
+              const catInfo = categoryMap[event.category] || { emoji: '📅', label: event.category };
+              return `
+              <div class="card event-card" data-type="${event.category}" style="padding: 1rem; margin-bottom: 1rem;">
                 <div style="display: flex; gap: 1rem; align-items: start;">
-                  <div style="font-size: 2rem;">${eventTypes[event.event_type]?.emoji || '📅'}</div>
+                  <div style="font-size: 2rem;">${catInfo.emoji}</div>
                   <div style="flex: 1;">
                     <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
                       <h3 style="font-size: 1.125rem; font-weight: 600; margin: 0;">${event.title}</h3>
-                      <span class="badge badge-${eventTypes[event.event_type]?.color || 'neutral'}">${event.event_type}</span>
+                      <span class="badge badge-${catInfo.color || 'neutral'}">${catInfo.label}</span>
                     </div>
                     
                     ${event.description ? `<p style="color: rgb(var(--text-secondary)); font-size: 0.9375rem; margin-bottom: 0.75rem;">${event.description}</p>` : ''}
                     
                     <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.875rem; color: rgb(var(--text-tertiary));">
                       <div class="tabular-nums">
-                        📅 ${new Date(event.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                        ${event.end_date ? ' - ' + new Date(event.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
+                        📅 ${new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </div>
-                      ${event.target_year ? `<div>🎓 ${event.target_year}</div>` : ''}
-                      ${event.cohort_filter && event.cohort_filter !== 'all' ? `<div>👥 ${event.cohort_filter.replace(/_/g, ' ').toUpperCase()}</div>` : ''}
                     </div>
                   </div>
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         `;
-      }
     }
   } catch (error) {
     console.error('Failed to load calendar:', error);
@@ -2079,36 +2072,48 @@ function filterCalendar(type) {
 // Load curriculum
 async function loadCurriculum() {
   try {
-    const response = await fetch(`${API_URL}/api/v1/curriculum`);
-    const result = await response.json();
+    const response = await fetch(`${API_URL}/api/curriculum`);
+    const curriculumData = await response.json();
     
-    if (result.success) {
-      const curriculumData = result.data;
-      const container = document.getElementById('curriculumContainer');
-      
-      if (container) {
-        // Convert object to sorted array of terms
-        const terms = Object.values(curriculumData).sort((a, b) => {
-          if (a.year !== b.year) return a.year - b.year;
-          return a.semester - b.semester;
-        });
+    const container = document.getElementById('curriculumContainer');
+    
+    if (container && curriculumData) {
+        // Transform backend structure to flat array
+        const terms = [];
+        
+        // Year 2
+        if (curriculumData.year2) {
+          if (curriculumData.year2.semesterI) {
+            terms.push({ year: 2, semester: 1, courses: curriculumData.year2.semesterI, venue: 'Haramaya Main Campus' });
+          }
+          if (curriculumData.year2.semesterII) {
+            terms.push({ year: 2, semester: 2, courses: curriculumData.year2.semesterII, venue: 'Haramaya Main Campus' });
+          }
+        }
+        
+        // Year 3
+        if (curriculumData.year3) {
+          if (curriculumData.year3.semesterI) {
+            terms.push({ year: 3, semester: 1, courses: curriculumData.year3.semesterI, venue: 'Haramaya Main Campus' });
+          }
+          if (curriculumData.year3.semesterII) {
+            terms.push({ year: 3, semester: 2, courses: curriculumData.year3.semesterII, venue: 'Haramaya Main Campus' });
+          }
+        }
+        
+        // Year 4
+        if (curriculumData.year4) {
+          if (curriculumData.year4.semesterI) {
+            terms.push({ year: 4, semester: 1, courses: curriculumData.year4.semesterI, venue: 'Haramaya Main Campus' });
+          }
+          if (curriculumData.year4.semesterII) {
+            terms.push({ year: 4, semester: 2, courses: curriculumData.year4.semesterII, venue: 'Industry Placement' });
+          }
+        }
         
         container.innerHTML = terms.map(term => {
-          if (term.pendingUpload) {
-            return `
-              <div class="card" style="padding: 2rem; margin-bottom: 2rem; text-align: center; background: rgba(var(--warning-500), 0.05); border: 2px dashed rgb(var(--warning-400));">
-                <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: rgb(var(--warning-600));">
-                  Year ${term.year} - Semester ${term.semester}
-                </h3>
-                <p style="color: rgb(var(--text-secondary)); font-size: 1rem;">
-                  📋 Course schedule pending upload
-                </p>
-                <p style="color: rgb(var(--text-tertiary)); font-size: 0.875rem; margin-top: 0.5rem;">
-                  Venue: ${term.venue}
-                </p>
-              </div>
-            `;
-          }
+          const totalCredits = term.courses.reduce((sum, c) => sum + c.credits, 0);
+          const totalECTS = Math.round(totalCredits * 2); // 1 credit = 2 ECTS approximate
           
           return `
             <div class="card curriculum-sheet" style="padding: 2.5rem; margin-bottom: 2.5rem; background: white; color: #000; box-shadow: 0 2px 8px rgba(0,0,0,0.1); page-break-inside: avoid;">
@@ -2117,12 +2122,12 @@ async function loadCurriculum() {
                   <div>
                     <h3 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem;">Year ${term.year} - Semester ${term.semester}</h3>
                     <div style="font-size: 0.9375rem; color: #555;">
-                      <strong>Academic Year:</strong> ${term.year === 2 ? '2025/26' : term.year === 3 ? '2026/27' : '2027/28'} (2018-2019 E.C.)
+                      <strong>Academic Year:</strong> ${term.year === 2 ? '2025/26' : term.year === 3 ? '2026/27' : '2027/28'} (E.C.)
                     </div>
                   </div>
                   <div style="text-align: right;">
-                    <div class="tabular-nums" style="font-size: 1.125rem; font-weight: 700; color: #000;"><strong>${term.total_credits}</strong> Credit Hours</div>
-                    <div class="tabular-nums" style="font-size: 1.125rem; font-weight: 700; color: #000;"><strong>${term.total_ects}</strong> ECTS</div>
+                    <div class="tabular-nums" style="font-size: 1.125rem; font-weight: 700; color: #000;"><strong>${totalCredits}</strong> Credit Hours</div>
+                    <div class="tabular-nums" style="font-size: 1.125rem; font-weight: 700; color: #000;"><strong>${totalECTS}</strong> ECTS</div>
                     <div style="font-size: 0.875rem; color: #666; margin-top: 0.25rem;">Venue: ${term.venue}</div>
                   </div>
                 </div>
@@ -2133,52 +2138,35 @@ async function loadCurriculum() {
                   <tr style="border-bottom: 2px solid #000; background: #f5f5f5;">
                     <th style="padding: 0.875rem 0.75rem; text-align: left; font-weight: 700; border-right: 1px solid #ddd;">Course Code</th>
                     <th style="padding: 0.875rem 0.75rem; text-align: left; font-weight: 700; border-right: 1px solid #ddd;">Course Title</th>
-                    <th style="padding: 0.875rem 0.75rem; text-align: left; font-weight: 700; border-right: 1px solid #ddd;">Instructor</th>
-                    <th style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; border-right: 1px solid #ddd; width: 80px;">Cr.Hr</th>
-                    <th style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; width: 80px;">ECTS</th>
+                    <th style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; border-right: 1px solid #ddd; width: 100px;">Type</th>
+                    <th style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; width: 80px;">Credits</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${term.courses.map((course, idx) => `
                     <tr style="border-bottom: 1px solid ${idx === term.courses.length - 1 ? '#000' : '#ddd'}; background: ${idx % 2 === 0 ? '#fff' : '#fafafa'};">
-                      <td style="padding: 0.875rem 0.75rem; font-family: 'Inter', monospace; font-weight: 600; border-right: 1px solid #ddd;">${course.course_code}</td>
+                      <td style="padding: 0.875rem 0.75rem; font-family: 'Inter', monospace; font-weight: 600; border-right: 1px solid #ddd;">${course.code}</td>
                       <td style="padding: 0.875rem 0.75rem; border-right: 1px solid #ddd;">${course.title}</td>
-                      <td style="padding: 0.875rem 0.75rem; color: #555; border-right: 1px solid #ddd;">${course.instructor || 'TBA'}</td>
-                      <td style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; border-right: 1px solid #ddd;" class="tabular-nums">${course.credit_hours}</td>
-                      <td style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700;" class="tabular-nums">${course.ects}</td>
+                      <td style="padding: 0.875rem 0.75rem; text-align: center; border-right: 1px solid #ddd;">
+                        <span class="badge badge-${course.type === 'major' ? 'primary' : 'secondary'}" style="font-size: 0.75rem;">${course.type === 'major' ? 'Major' : 'Common'}</span>
+                      </td>
+                      <td style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;">${course.credits}</td>
                     </tr>
                   `).join('')}
-                </tbody>
-                <tfoot>
-                  <tr style="border-top: 3px double #000; background: #f5f5f5;">
-                    <td colspan="3" style="padding: 0.875rem 0.75rem; text-align: right; font-weight: 700; font-size: 1rem;">SEMESTER TOTAL:</td>
-                    <td style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 800; font-size: 1rem; border-left: 1px solid #ddd;" class="tabular-nums">${term.total_credits}</td>
-                    <td style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 800; font-size: 1rem; border-left: 1px solid #ddd;" class="tabular-nums">${term.total_ects}</td>
+                  <tr style="background: #f5f5f5; border-top: 2px solid #000;">
+                    <td colspan="3" style="padding: 0.875rem 0.75rem; text-align: right; font-weight: 700;">Total Credits:</td>
+                    <td style="padding: 0.875rem 0.75rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;">${totalCredits}</td>
                   </tr>
-                </tfoot>
+                </tbody>
               </table>
-              
-              <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.8125rem; color: #666;">
-                <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-                  <div>
-                    <strong>Department:</strong> Tourism & Hospitality Management<br>
-                    <strong>Institution:</strong> Haramaya University
-                  </div>
-                  <div style="text-align: right;">
-                    <strong>Generated:</strong> ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}<br>
-                    <strong>Document Type:</strong> Official Curriculum Transcript
-                  </div>
-                </div>
-              </div>
             </div>
           `;
         }).join('');
       }
+    } catch (error) {
+      console.error('Failed to load curriculum:', error);
     }
-  } catch (error) {
-    console.error('Failed to load curriculum:', error);
-  }
-}
+
 
 // Auto-load data when elements are ready
 setTimeout(() => {
