@@ -225,7 +225,7 @@ let documentPanStart = null;
 const translations = {
   en: {
     // Main navigation & branding
-    welcome: 'Welcome to Tourism & Hotel Management',
+    welcome: 'Welcome to Tourism & Hospitality',
     tagline: 'Your digital hub for learning, collaboration, and professional growth in Ethiopia\'s tourism industry',
     exploreDept: 'Explore Department',
     signIn: 'Sign In',
@@ -247,7 +247,7 @@ const translations = {
     learnMore: 'Learn More',
     
     // Footer & legal
-    footer: '© 2026 Haramaya University Tourism & Hotel Management Platform',
+    footer: '© 2026 Haramaya University Tourism & Hospitality Platform',
     
     // Form labels
     email: 'Email',
@@ -277,7 +277,7 @@ const translations = {
     freshmanGuide: 'Freshman Guide',
     
     // Page titles
-    pageTitle: 'Haramaya University - Tourism & Hotel Management',
+    pageTitle: 'Haramaya University - Tourism & Hospitality Management',
     
     // Department page
     aboutDepartment: 'About the Department',
@@ -561,7 +561,7 @@ const translations = {
   },
   om: {
     // Main navigation & branding
-    welcome: 'Gara Turizimii fi Bulchiinsa Hoteelaa Baga Nagaan Dhuftan',
+    welcome: 'Gara Turizimii fi Keessummeessaatti Baga Nagaan Dhuftan',
     tagline: 'Barumsa, walta\'iinsa fi guddinaa ogummaa industirii turizimii Itiyoophiyaa keessatti gargaaruuf wiirtuu dijiitaalaa keessan',
     exploreDept: 'Kutaa Qoradhaa',
     signIn: 'Seeni',
@@ -583,7 +583,7 @@ const translations = {
     learnMore: 'Dabalataan Baradhu',
     
     // Footer & legal
-    footer: '© 2026 Waltajjii Turizimii fi Bulchiinsa Hoteelaa Yuunivarsiitii Haramaayaa',
+    footer: '© 2026 Waltajjii Turizimii fi Keessummeessaa Yuunivarsiitii Haramaayaa',
     
     // Form labels
     email: 'Imeelii',
@@ -613,7 +613,7 @@ const translations = {
     freshmanGuide: 'Qajeelfama Barataa Haaraa',
     
     // Page titles
-    pageTitle: 'Yuunivarsiitii Haramaayaa - Bulchiinsa Turizimii fi Hoteelaa',
+    pageTitle: 'Yuunivarsiitii Haramaayaa - Bulchiinsa Turizimii fi Keessummeessaa',
     
     // Department page
     aboutDepartment: 'Waa\'ee Kutaa',
@@ -673,7 +673,7 @@ const translations = {
   },
   ar: {
     // Main navigation & branding
-    welcome: 'مرحباً بكم في السياحة وإدارة الفنادق',
+    welcome: 'مرحباً بكم في السياحة والضيافة',
     tagline: 'مركزك الرقمي للتعلم والتعاون والنمو المهني في صناعة السياحة الإثيوبية',
     exploreDept: 'استكشف القسم',
     signIn: 'تسجيل الدخول',
@@ -695,7 +695,7 @@ const translations = {
     learnMore: 'اعرف المزيد',
     
     // Footer & legal
-    footer: '© 2026 منصة السياحة وإدارة الفنادق - جامعة هرمايا',
+    footer: '© 2026 منصة السياحة والضيافة - جامعة هرمايا',
     
     // Form labels
     email: 'البريد الإلكتروني',
@@ -725,7 +725,7 @@ const translations = {
     freshmanGuide: 'دليل الطالب الجديد',
     
     // Page titles
-    pageTitle: 'جامعة هرمايا - إدارة السياحة والفنادق',
+    pageTitle: 'جامعة هرمايا - إدارة السياحة والضيافة',
     
     // Department page
     aboutDepartment: 'عن القسم',
@@ -797,7 +797,7 @@ const translations = {
     vlogNews: 'Vlog & News',
     vlogDesc: 'Behind-the-scenes and department updates',
     learnMore: 'Learn More',
-    footer: '© 2026 Haramaya University Tourism & Hotel Management Platform',
+    footer: '© 2026 Haramaya University Tourism & Hospitality Platform',
     email: 'Email',
     password: 'Password',
     cancel: 'Cancel',
@@ -819,7 +819,7 @@ const translations = {
     media: 'Media',
     freshmanGuide: 'Freshman Guide',
     // Document title
-    pageTitle: 'Haramaya University - Tourism & Hotel Management'
+    pageTitle: 'Haramaya University - Tourism & Hospitality Management'
   },
   fr: {
     welcome: 'Bienvenue au Tourisme et Gestion Hôtelière',
