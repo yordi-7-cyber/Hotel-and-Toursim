@@ -7,11 +7,25 @@ const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const ALLOWED_MEDIA_EXTENSIONS = new Set([
+  'pdf', 'doc', 'docx',
+  'jpg', 'jpeg', 'png', 'webp',
+  'mp4', 'webm', 'mov',
+]);
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = (file.originalname || '').split('.').pop()?.toLowerCase() || '';
+    if (!ALLOWED_MEDIA_EXTENSIONS.has(ext)) {
+      return cb(new Error('Unsupported file type. Allowed: PDF, DOC, DOCX, JPG, PNG, WEBP, MP4, WEBM, MOV.'));
+    }
+    cb(null, true);
+  },
 });
 const uploadedMedia = [];
+const uploadChunks = new Map();
 const curriculumPapers = [];
 
 // CORS configuration - must be before routes
@@ -424,6 +438,55 @@ app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), 
   res.status(201).json({ success: true, data: item });
 });
 
+app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chunk'), (req, res) => {
+  const { uploadId, chunkIndex, totalChunks, filename, mimeType, title, description, category } = req.body;
+  const idx = Number(chunkIndex);
+  const total = Number(totalChunks);
+
+  if (!uploadId || !req.file || Number.isNaN(idx) || Number.isNaN(total) || total < 1) {
+    return res.status(400).json({ message: 'Invalid upload chunk payload' });
+  }
+
+  const ext = (filename || '').split('.').pop()?.toLowerCase() || '';
+  if (!ALLOWED_MEDIA_EXTENSIONS.has(ext)) {
+    return res.status(400).json({ message: 'Unsupported file type' });
+  }
+
+  let entry = uploadChunks.get(uploadId);
+  if (!entry) {
+    entry = { chunks: new Array(total), received: 0 };
+    uploadChunks.set(uploadId, entry);
+  }
+  entry.chunks[idx] = req.file.buffer;
+  entry.received += 1;
+
+  if (entry.received < total) {
+    return res.json({ success: true, complete: false, received: entry.received, total });
+  }
+
+  uploadChunks.delete(uploadId);
+  const fullBuffer = Buffer.concat(entry.chunks);
+  const resolvedTitle = (title || filename || 'Uploaded Media').trim();
+  const resolvedCategory = (category || 'field_work').trim();
+  const resolvedMime = mimeType || req.file.mimetype || 'application/octet-stream';
+
+  const item = {
+    id: `media-${Date.now()}`,
+    title: resolvedTitle,
+    description: (description || '').trim(),
+    category: resolvedCategory,
+    folder: resolvedCategory === 'academic' ? 'Academic' : resolvedCategory === 'events' ? 'Events' : 'Uploaded Photos',
+    path: `data:${resolvedMime};base64,${fullBuffer.toString('base64')}`,
+    mimeType: resolvedMime,
+    filename: filename || 'upload',
+    uploadedBy: req.user.email,
+    uploadedAt: new Date().toISOString(),
+  };
+
+  uploadedMedia.unshift(item);
+  res.status(201).json({ success: true, complete: true, data: item });
+});
+
 app.patch('/api/files/media/:photoId', requireAdmin, (req, res) => {
   const item = uploadedMedia.find(m => m.id === req.params.photoId);
   if (!item) {
@@ -503,6 +566,12 @@ app.use((req, res) => {
 
 // Error handler - always return JSON
 app.use((err, req, res, next) => {
+  if (err && err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ message: 'File exceeds the 50 MB upload limit.' });
+  }
+  if (err && err.message && err.message.startsWith('Unsupported file type')) {
+    return res.status(400).json({ message: err.message });
+  }
   console.error('Server error:', err.stack);
   res.status(500).json({ message: 'Internal server error', error: process.env.NODE_ENV === 'development' ? err.message : undefined });
 });

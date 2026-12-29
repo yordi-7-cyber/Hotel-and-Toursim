@@ -126,7 +126,7 @@ export default function SeniorDocsBank() {
     const extension = (photo.filename ?? '').split('.').pop()?.toLowerCase();
     const type: AlbumAsset['type'] = mimeType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp'].includes(extension || '')
       ? 'image'
-      : mimeType.startsWith('video/') || ['mp4', 'webm'].includes(extension || '')
+      : mimeType.startsWith('video/') || ['mp4', 'webm', 'mov'].includes(extension || '')
         ? 'video'
         : mimeType === 'application/pdf' || extension === 'pdf'
           ? 'document'
@@ -181,8 +181,8 @@ export default function SeniorDocsBank() {
     const file = event.target.files?.[0];
     if (!file) return;
     const extension = file.name.split('.').pop()?.toLowerCase();
-    if (!['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm'].includes(extension || '')) {
-      toast.error('Please choose a supported document, image, or video file');
+    if (!['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm', 'mov'].includes(extension || '')) {
+      toast.error('Please choose a supported document, image, or video file (PDF, DOC, DOCX, JPG, PNG, WEBP, MP4, WEBM, MOV).');
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
@@ -195,16 +195,46 @@ export default function SeniorDocsBank() {
     }
 
     setUploading(true);
-    const formData = new FormData();
-    formData.append('photo', file);
-    formData.append('title', title);
-    formData.append('description', description);
-    formData.append('category', category);
     try {
-      const response = await api.post('/files/senior-docs/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      if (response.data.success) {
+      const CHUNK_THRESHOLD = 3 * 1024 * 1024;
+      const CHUNK_SIZE = 2 * 1024 * 1024;
+      let uploadedSuccess = false;
+
+      if (file.size > CHUNK_THRESHOLD) {
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+        const uploadId = `up-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        for (let i = 0; i < totalChunks; i++) {
+          const chunk = file.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          const chunkForm = new FormData();
+          chunkForm.append('uploadId', uploadId);
+          chunkForm.append('chunkIndex', String(i));
+          chunkForm.append('totalChunks', String(totalChunks));
+          chunkForm.append('filename', file.name);
+          chunkForm.append('mimeType', file.type || 'application/octet-stream');
+          chunkForm.append('title', title);
+          chunkForm.append('description', description);
+          chunkForm.append('category', category);
+          chunkForm.append('chunk', chunk, file.name);
+          const res = await api.post('/files/senior-docs/upload-chunk', chunkForm, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+          });
+          if (res.data.complete && res.data.success) {
+            uploadedSuccess = true;
+          }
+        }
+      } else {
+        const formData = new FormData();
+        formData.append('photo', file);
+        formData.append('title', title);
+        formData.append('description', description);
+        formData.append('category', category);
+        const response = await api.post('/files/senior-docs/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        uploadedSuccess = Boolean(response.data.success);
+      }
+
+      if (uploadedSuccess) {
         toast.success('Media uploaded successfully');
         setTitle('');
         setDescription('');
