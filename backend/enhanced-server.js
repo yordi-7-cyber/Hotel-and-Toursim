@@ -12,6 +12,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 const uploadedMedia = [];
+const curriculumPapers = [];
 
 // CORS configuration - must be before routes
 const corsOrigin = process.env.CORS_ORIGIN 
@@ -44,6 +45,16 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// Normalize /api/v1/* or unprefixed paths (e.g. /auth/login) to /api/*
+app.use((req, res, next) => {
+  if (req.url.startsWith('/api/v1/')) {
+    req.url = '/api/' + req.url.slice(8);
+  } else if (req.url !== '/health' && !req.url.startsWith('/api/') && req.url !== '/api') {
+    req.url = '/api' + (req.url.startsWith('/') ? req.url : '/' + req.url);
+  }
+  next();
+});
 
 // JWT secret
 const JWT_SECRET = process.env.JWT_SECRET || 'haramaya-tourism-secret-2026';
@@ -426,6 +437,42 @@ app.delete('/api/files/media/:photoId', requireAdmin, (req, res) => {
     return res.status(404).json({ message: 'Media item not found' });
   }
   uploadedMedia.splice(index, 1);
+  res.json({ success: true });
+});
+
+app.get('/api/files/curriculum/papers', (req, res) => {
+  res.json({ success: true, data: curriculumPapers });
+});
+
+app.post('/api/files/curriculum/papers/upload', requireAdmin, upload.single('pdf'), (req, res) => {
+  const file = req.file;
+  if (!file) {
+    return res.status(400).json({ message: 'Please choose a PDF file to upload' });
+  }
+  const title = (req.body.title || file.originalname || 'Semester Paper').trim();
+  const description = (req.body.description || '').trim();
+  const category = (req.body.category || '').trim();
+
+  const paper = {
+    id: `paper-${Date.now()}`,
+    title,
+    description,
+    category,
+    filename: file.originalname,
+    path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
+    uploadedBy: req.user.email,
+    uploadedAt: new Date().toISOString(),
+  };
+
+  curriculumPapers.unshift(paper);
+  res.status(201).json({ success: true, data: paper });
+});
+
+app.get('/api/auth/admin/pending-verifications', requireAdmin, (req, res) => {
+  res.json({ success: true, data: [] });
+});
+
+app.post('/api/auth/admin/users/:userId/verify', requireAdmin, (req, res) => {
   res.json({ success: true });
 });
 

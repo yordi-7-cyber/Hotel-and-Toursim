@@ -4,11 +4,14 @@ import {
   Building2,
   Calendar,
   Check,
+  Compass,
+  Globe,
   GraduationCap,
   Landmark,
   Lightbulb,
   MapPin,
   Plane,
+  Trees,
 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -42,6 +45,21 @@ const careers = [
     title: 'Hospitality Entrepreneurship & Academia',
     description: 'Build a hospitality venture, mentor future professionals, or pursue advanced study.',
     icon: Lightbulb,
+  },
+  {
+    title: 'Eco-Tourism, National Parks & Sustainable Lodges',
+    description: 'Lead conservation-minded lodges and wildlife experiences across Ethiopia’s Rift Valley, Bale Mountains, and Simien highlands.',
+    icon: Trees,
+  },
+  {
+    title: 'Digital Tourism Marketing & Hospitality Tech',
+    description: 'Shape how travelers discover Ethiopia through destination branding, revenue analytics, and modern booking platforms.',
+    icon: Globe,
+  },
+  {
+    title: 'Cultural Storytelling, Gastronomy & Guest Experience',
+    description: 'Celebrate Ethiopian coffee heritage, regional cuisine, and warm hospitality to craft unforgettable journeys for global visitors.',
+    icon: Compass,
   },
 ];
 
