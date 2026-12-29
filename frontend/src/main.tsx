@@ -4,6 +4,7 @@ import App from './App.tsx';
 import './styles/global.css';
 import { initializeTheme } from './hooks/useTheme.ts';
 import { BrowserRouter } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 
 // Initialize theme before React renders (zero FOUC)
 initializeTheme();
@@ -13,5 +14,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <App />
     </BrowserRouter>
+    <Analytics />
   </React.StrictMode>
 );
