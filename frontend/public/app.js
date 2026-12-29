@@ -225,7 +225,7 @@ let documentPanStart = null;
 const translations = {
   en: {
     // Main navigation & branding
-    welcome: 'Welcome to Tourism & Hospitality',
+    welcome: 'Welcome to Tourism & Hotel Management',
     tagline: 'Your digital hub for learning, collaboration, and professional growth in Ethiopia\'s tourism industry',
     exploreDept: 'Explore Department',
     signIn: 'Sign In',
@@ -277,7 +277,7 @@ const translations = {
     freshmanGuide: 'Freshman Guide',
     
     // Page titles
-    pageTitle: 'Haramaya University - Tourism & Hospitality Management',
+    pageTitle: 'Haramaya University - Tourism & Hotel Management',
     
     // Department page
     aboutDepartment: 'About the Department',
@@ -613,7 +613,7 @@ const translations = {
     freshmanGuide: 'Qajeelfama Barataa Haaraa',
     
     // Page titles
-    pageTitle: 'Yuunivarsiitii Haramaayaa - Bulchiinsa Turizimii fi Keessummeessaa',
+    pageTitle: 'Yuunivarsiitii Haramaayaa - Bulchiinsa Turizimii fi Hoteelaa',
     
     // Department page
     aboutDepartment: 'Waa\'ee Kutaa',
@@ -725,7 +725,7 @@ const translations = {
     freshmanGuide: 'دليل الطالب الجديد',
     
     // Page titles
-    pageTitle: 'جامعة هرمايا - إدارة السياحة والضيافة',
+    pageTitle: 'جامعة هرمايا - إدارة السياحة والفنادق',
     
     // Department page
     aboutDepartment: 'عن القسم',
