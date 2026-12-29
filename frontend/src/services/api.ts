@@ -1,9 +1,17 @@
 import axios, { AxiosError } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+// Get API base URL from environment, strip trailing slashes
+const getApiBaseUrl = () => {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api/v1';
+  return baseUrl.replace(/\/+$/, ''); // Remove trailing slashes
+};
+
+const API_BASE_URL = getApiBaseUrl();
+const DEFAULT_TIMEOUT = 30000; // 30 seconds
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: DEFAULT_TIMEOUT,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -56,18 +64,87 @@ export interface ApiErrorResponse {
     message: string;
     details?: unknown;
   };
+  message?: string; // For simple error responses
 }
 
+/**
+ * Get a user-friendly error message from an error object
+ */
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
+    // Network errors
     if (error.code === 'ERR_NETWORK') {
-      return 'Unable to reach the portal server. Check that the backend is running and the API proxy is configured.';
+      return 'Network error: Unable to connect to the server. Please check your internet connection.';
     }
-    const apiError = error.response?.data as ApiErrorResponse;
-    return apiError?.error?.message || error.message || 'An unexpected error occurred';
+    
+    // Timeout errors
+    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+      return 'Request timeout: The server took too long to respond. Please try again.';
+    }
+    
+    // CORS errors
+    if (error.message.includes('CORS')) {
+      return 'CORS error: Unable to access the server due to security restrictions.';
+    }
+    
+    // HTTP status errors
+    if (error.response) {
+      const status = error.response.status;
+      const apiError = error.response.data as ApiErrorResponse;
+      
+      // Try to get message from response
+      const responseMessage = apiError?.error?.message || apiError?.message;
+      
+      switch (status) {
+        case 400:
+          return responseMessage || 'Bad request: The server could not understand the request.';
+        case 401:
+          return responseMessage || 'Unauthorized: Please log in to continue.';
+        case 403:
+          return responseMessage || 'Forbidden: You do not have permission to access this resource.';
+        case 404:
+          return responseMessage || 'Not found: The requested resource was not found.';
+        case 500:
+          return responseMessage || 'Server error: An internal server error occurred. Please try again later.';
+        case 502:
+          return 'Bad gateway: The server is temporarily unavailable.';
+        case 503:
+          return 'Service unavailable: The server is temporarily down for maintenance.';
+        default:
+          return responseMessage || `Server error (${status}): ${error.message}`;
+      }
+    }
+    
+    return error.message || 'An unexpected error occurred';
   }
+  
   if (error instanceof Error) {
     return error.message;
   }
+  
   return 'An unexpected error occurred';
+}
+
+/**
+ * Create an AbortController for a request with timeout
+ */
+export function createRequestController(timeoutMs: number = DEFAULT_TIMEOUT) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  
+  return {
+    signal: controller.signal,
+    cleanup: () => clearTimeout(timeoutId),
+  };
+}
+
+/**
+ * Safe JSON parse that returns null on error
+ */
+export function safeJsonParse<T = unknown>(json: string): T | null {
+  try {
+    return JSON.parse(json) as T;
+  } catch {
+    return null;
+  }
 }

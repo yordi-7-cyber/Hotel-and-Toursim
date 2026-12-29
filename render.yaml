@@ -1,0 +1,41 @@
+services:
+  # Backend Web Service
+  - type: web
+    name: haramaya-tourism-backend
+    runtime: node
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node enhanced-server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false  # Set manually in Render dashboard
+      - key: DATABASE_URL
+        sync: false  # Set manually in Render dashboard
+    healthCheckPath: /health
+
+  # Frontend Static Site
+  - type: web
+    name: haramaya-tourism-frontend
+    runtime: static
+    region: oregon
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false  # Set to backend URL in Render dashboard
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
