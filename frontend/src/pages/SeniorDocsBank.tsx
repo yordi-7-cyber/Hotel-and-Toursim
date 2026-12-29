@@ -379,7 +379,7 @@ export default function SeniorDocsBank() {
           })}
           {loading && <p className="text-sm text-text-tertiary">Loading uploaded photos...</p>}
           {!loading && uploadedAssets.length > 0 && (
-            <section className="card p-5">
+            <section className="card album-expand-open p-5">
               <h3 className="mb-4 text-lg font-semibold">Uploaded Department Media</h3>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {uploadedAssets.map((photo, index) => {
