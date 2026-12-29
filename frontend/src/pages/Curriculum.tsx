@@ -70,15 +70,35 @@ export default function CurriculumPage() {
     }
 
     setUploadingTerm(termKey);
-    const formData = new FormData();
-    formData.append('pdf', file);
-    formData.append('title', file.name);
-    formData.append('description', `Semester paper for ${termKey}`);
-    formData.append('category', termKey);
     try {
-      await api.post('/files/curriculum/papers/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const CHUNK_THRESHOLD = 3 * 1024 * 1024;
+      const CHUNK_SIZE = 2 * 1024 * 1024;
+      if (file.size > CHUNK_THRESHOLD) {
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+        const uploadId = `cur-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        for (let i = 0; i < totalChunks; i++) {
+          const chunk = file.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          const chunkForm = new FormData();
+          chunkForm.append('uploadId', uploadId);
+          chunkForm.append('chunkIndex', String(i));
+          chunkForm.append('totalChunks', String(totalChunks));
+          chunkForm.append('filename', file.name);
+          chunkForm.append('mimeType', file.type || 'application/pdf');
+          chunkForm.append('title', file.name);
+          chunkForm.append('description', `Semester paper for ${termKey}`);
+          chunkForm.append('category', termKey);
+          chunkForm.append('collection', 'curriculum_paper');
+          chunkForm.append('chunk', chunk, file.name);
+          await api.post('/files/senior-docs/upload-chunk', chunkForm);
+        }
+      } else {
+        const formData = new FormData();
+        formData.append('pdf', file);
+        formData.append('title', file.name);
+        formData.append('description', `Semester paper for ${termKey}`);
+        formData.append('category', termKey);
+        await api.post('/files/curriculum/papers/upload', formData);
+      }
       toast.success('Semester paper uploaded and saved.');
       setRefreshKey(value => value + 1);
     } catch (error) {

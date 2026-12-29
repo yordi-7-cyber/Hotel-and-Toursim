@@ -291,8 +291,17 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'Backend server running', timestamp: new Date().toISOString() });
 });
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'API server running', timestamp: new Date().toISOString() });
+app.get('/api/health', async (req, res) => {
+  let dbStatus = 'in-memory';
+  if (pool) {
+    try {
+      await ensureDb();
+      dbStatus = 'connected';
+    } catch (err) {
+      dbStatus = `error: ${err.message}`;
+    }
+  }
+  res.json({ status: 'ok', message: 'API server running', database: dbStatus, timestamp: new Date().toISOString() });
 });
 
 app.get('/api/calendar', (req, res) => {
@@ -522,23 +531,73 @@ const mapDbMedia = (row) => ({
   description: row.description || '',
   category: row.category || '',
   folder: row.folder || 'Uploaded Photos',
-  path: row.data_url,
+  path: `/api/files/media/${row.id}`,
   mimeType: row.mime_type,
   filename: row.filename,
   uploadedBy: row.uploaded_by,
   uploadedAt: row.uploaded_at ? new Date(row.uploaded_at).toISOString() : new Date().toISOString(),
 });
 
+const toPublicMedia = (item) => ({
+  ...item,
+  path: `/api/files/media/${item.id}`,
+});
+
 app.get('/api/files/senior-docs/photos', async (req, res) => {
   try {
     if (await ensureDb()) {
-      const result = await pool.query("SELECT * FROM portal_media WHERE collection = 'senior_docs' ORDER BY uploaded_at DESC");
+      const result = await pool.query(
+        "SELECT id, title, description, category, folder, mime_type, filename, uploaded_by, uploaded_at FROM portal_media WHERE collection = 'senior_docs' ORDER BY uploaded_at DESC"
+      );
       return res.json({ success: true, data: result.rows.map(mapDbMedia) });
     }
-    res.json({ success: true, data: uploadedMedia });
+    res.json({ success: true, data: uploadedMedia.map(toPublicMedia) });
   } catch (err) {
     console.error('List photos error:', err);
     res.status(500).json({ message: 'Failed to load media' });
+  }
+});
+
+app.get('/api/files/media/:photoId', async (req, res) => {
+  try {
+    let dataUrl = null;
+    let mimeType = 'application/octet-stream';
+    let filename = 'file';
+
+    if (await ensureDb()) {
+      const result = await pool.query(
+        'SELECT data_url, mime_type, filename FROM portal_media WHERE id = $1 LIMIT 1',
+        [req.params.photoId]
+      );
+      if (result.rows.length > 0) {
+        dataUrl = result.rows[0].data_url;
+        mimeType = result.rows[0].mime_type || mimeType;
+        filename = result.rows[0].filename || filename;
+      }
+    } else {
+      const item = uploadedMedia.find(m => m.id === req.params.photoId)
+        || curriculumPapers.find(p => p.id === req.params.photoId);
+      if (item) {
+        dataUrl = item.path;
+        mimeType = item.mimeType || mimeType;
+        filename = item.filename || filename;
+      }
+    }
+
+    if (!dataUrl) {
+      return res.status(404).json({ message: 'Media file not found' });
+    }
+
+    const commaIdx = dataUrl.indexOf(',');
+    const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+    const buffer = Buffer.from(base64, 'base64');
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(filename)}"`);
+    res.setHeader('Content-Length', buffer.length);
+    res.send(buffer);
+  } catch (err) {
+    console.error('Serve media error:', err);
+    res.status(500).json({ message: 'Failed to serve media file' });
   }
 });
 
@@ -578,7 +637,7 @@ app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), 
     } else {
       uploadedMedia.unshift(item);
     }
-    res.status(201).json({ success: true, message: 'File uploaded successfully', file: item, data: item });
+    res.status(201).json({ success: true, message: 'File uploaded successfully', file: toPublicMedia(item), data: toPublicMedia(item) });
   } catch (err) {
     console.error('Upload error:', err);
     res.status(500).json({ message: 'Failed to upload file' });
@@ -630,6 +689,7 @@ app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chu
     const resolvedTitle = (title || filename || 'Uploaded Media').trim();
     const resolvedCategory = (category || 'field_work').trim();
     const resolvedMime = mimeType || req.file.mimetype || 'application/octet-stream';
+    const resolvedCollection = req.body.collection === 'curriculum_paper' ? 'curriculum_paper' : 'senior_docs';
 
     const item = {
       id: `media-${Date.now()}`,
@@ -647,13 +707,15 @@ app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chu
     if (await ensureDb()) {
       await pool.query(
         `INSERT INTO portal_media (id, collection, title, description, category, folder, filename, mime_type, file_size, data_url, uploaded_by, uploaded_at)
-         VALUES ($1, 'senior_docs', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-        [item.id, item.title, item.description, item.category, item.folder, item.filename, item.mimeType, fullBuffer.length, item.path, item.uploadedBy, item.uploadedAt]
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [item.id, resolvedCollection, item.title, item.description, item.category, item.folder, item.filename, item.mimeType, fullBuffer.length, item.path, item.uploadedBy, item.uploadedAt]
       );
+    } else if (resolvedCollection === 'curriculum_paper') {
+      curriculumPapers.unshift(item);
     } else {
       uploadedMedia.unshift(item);
     }
-    res.status(201).json({ success: true, complete: true, message: 'File uploaded successfully', file: item, data: item });
+    res.status(201).json({ success: true, complete: true, message: 'File uploaded successfully', file: toPublicMedia(item), data: toPublicMedia(item) });
   } catch (err) {
     console.error('Chunk upload error:', err);
     res.status(500).json({ message: 'Failed to process upload chunk' });
@@ -701,10 +763,12 @@ app.delete('/api/files/media/:photoId', requireAdmin, async (req, res) => {
 app.get('/api/files/curriculum/papers', async (req, res) => {
   try {
     if (await ensureDb()) {
-      const result = await pool.query("SELECT * FROM portal_media WHERE collection = 'curriculum_paper' ORDER BY uploaded_at DESC");
+      const result = await pool.query(
+        "SELECT id, title, description, category, folder, mime_type, filename, uploaded_by, uploaded_at FROM portal_media WHERE collection = 'curriculum_paper' ORDER BY uploaded_at DESC"
+      );
       return res.json({ success: true, data: result.rows.map(mapDbMedia) });
     }
-    res.json({ success: true, data: curriculumPapers });
+    res.json({ success: true, data: curriculumPapers.map(toPublicMedia) });
   } catch (err) {
     console.error('List papers error:', err);
     res.status(500).json({ message: 'Failed to load curriculum papers' });
