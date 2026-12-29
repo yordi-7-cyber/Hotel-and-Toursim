@@ -1841,45 +1841,6 @@ function loadMediaGallery() {
   `).join('');
 }
 
-// Internships Page
-function getInternshipsPage() {
-  return `
-    <div style="max-width: 1000px;">
-      <div style="margin-bottom: 2rem;">
-        <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Internship Opportunities</h1>
-        <p style="color: rgb(var(--text-tertiary));">Verified placements with industry partners</p>
-      </div>
-
-      <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem; background: rgba(var(--primary-500), 0.05);">
-        <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">📢 Applications Open for Summer 2027</h3>
-        <p style="font-size: 0.875rem; color: rgb(var(--text-secondary)); margin-bottom: 1rem;">Submit your applications by January 15, 2027. Priority given to 3rd and 4th year students.</p>
-        <button class="btn btn-primary">Apply Now</button>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        ${['Sheraton Addis', 'Haile Resort', 'Ethiopian Skylight Hotel', 'Paradise Lodge'].map((hotel, i) => `
-          <div class="card" style="padding: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
-              <div style="flex: 1;">
-                <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">${hotel}</h3>
-                <p style="font-size: 0.875rem; color: rgb(var(--text-tertiary)); margin-bottom: 0.75rem;">
-                  ${i === 0 ? 'Front Office & Guest Relations' : i === 1 ? 'Food & Beverage Service' : i === 2 ? 'Housekeeping Operations' : 'Eco-Tourism & Guiding'}
-                </p>
-                <div style="display: flex; gap: 1rem; font-size: 0.8125rem; color: rgb(var(--text-muted)); flex-wrap: wrap;">
-                  <span>📍 ${i < 2 ? 'Addis Ababa' : 'Harar'}</span>
-                  <span>⏰ ${i % 2 === 0 ? '3 months' : '6 months'}</span>
-                  <span>💰 Stipend provided</span>
-                </div>
-              </div>
-              <button class="btn btn-secondary btn-sm">View Details</button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `;
-}
-
 // Ask Page
 function getAskPage() {
   return `
@@ -2383,7 +2344,7 @@ async function loadCurriculum() {
     } catch (error) {
       console.error('Failed to load curriculum:', error);
     }
-
+  }
 
 // Auto-load data when elements are ready
 setTimeout(() => {
