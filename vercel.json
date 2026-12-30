@@ -1,28 +1,23 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "backend": {
-      "root": "backend",
-      "runtime": "nodejs20.x",
-      "entrypoint": "enhanced-server.js"
+  "version": 2,
+  "builds": [
+    {
+      "src": "backend/enhanced-server.js",
+      "use": "@vercel/node"
     },
-    "frontend": {
-      "root": "frontend/public",
-      "outputDirectory": "."
+    {
+      "src": "frontend/public/**",
+      "use": "@vercel/static"
     }
-  },
-  "rewrites": [
+  ],
+  "routes": [
     {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "backend"
-      }
+      "src": "/api/(.*)",
+      "dest": "backend/enhanced-server.js"
     },
     {
-      "source": "/(.*)",
-      "destination": {
-        "service": "frontend"
-      }
+      "src": "/(.*)",
+      "dest": "frontend/public/$1"
     }
   ]
 }
