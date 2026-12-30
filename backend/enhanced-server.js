@@ -266,11 +266,13 @@ const curriculum = {
 // Sample user accounts with bcrypt hashes
 // Admin: admin@haramaya.edu.et / AdminTHM#2026
 // Student: student@haramaya.edu.et / StudentTHM#2026
+// Dr. Abdibeshir: abdibeshirs@gmail.com / DrTHM#2026
+// Gemechis Olika (Head): gemechis.olika@haramaya.edu.et / HeadTHM#2026
 const users = [
   {
     id: 1,
     email: 'admin@haramaya.edu.et',
-    passwordHash: '$2a$10$u38MPggcP0LEHd3NYuyb1eYIdqszpqfq06kx7eDEtMNGuex5.fBSa',
+    passwordHash: '$2a$10$0Hj/XOzNRQTgdJzbcoWMxegeOKOgjviGrSEz.8hBdEoMlJzi1dV4K',
     role: 'admin',
     name: 'Department Admin',
     fullName: 'Department Administrator'
@@ -278,11 +280,29 @@ const users = [
   {
     id: 2,
     email: 'student@haramaya.edu.et',
-    passwordHash: '$2a$10$JqBrj63YjJsltVflDa5Ig.rbBwJGaE7Iu8KEcTDKRBWVCObBGEphW',
+    passwordHash: '$2a$10$EKSwQQVcniIlGSX5XYKqQOs9aLlYGWR6xKipenMpB6orxglf.khDO',
     role: 'student',
     name: 'Sample Student',
     fullName: 'Sample Student User',
     studentId: 'THM/001/2026'
+  },
+  {
+    id: 3,
+    email: 'abdibeshirs@gmail.com',
+    passwordHash: '$2a$10$WlTlupbLzmLoGvZxCLRQGujZANffyW0sagkdwRszGPOQ3ZympmKIm',
+    role: 'faculty',
+    name: 'Dr. Abdibeshir',
+    fullName: 'Dr. Abdibeshir Said Dula',
+    title: 'Assistant Professor of Development Studies'
+  },
+  {
+    id: 4,
+    email: 'gemechis.olika@haramaya.edu.et',
+    passwordHash: '$2a$10$DXMIv/xGfyvjHlvmvU.WLuLEq9gMnKo7HHJhzsB7wXyRkkcC5MjM.',
+    role: 'faculty',
+    name: 'Gemechis Olika',
+    fullName: 'Gemechis Olika',
+    title: 'Head of Tourism & Hotel Management'
   }
 ];
 
@@ -607,6 +627,7 @@ app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), 
     const title = (req.body.title || '').trim();
     const description = (req.body.description || '').trim();
     const category = (req.body.category || 'field_work').trim();
+    const folder = (req.body.folder || '').trim() || (category === 'academic' ? 'Academic' : category === 'events' ? 'Events' : 'Uploaded Photos');
 
     if (!file) {
       return res.status(400).json({ message: 'Please choose a file to upload' });
@@ -620,11 +641,11 @@ app.post('/api/files/senior-docs/upload', requireAdmin, upload.single('photo'), 
       title,
       description,
       category,
-      folder: category === 'academic' ? 'Academic' : category === 'events' ? 'Events' : 'Uploaded Photos',
+      folder,
       path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
       mimeType: file.mimetype,
       filename: file.originalname,
-      uploadedBy: req.user.email,
+      uploadedBy: 'Department Admin',
       uploadedAt: new Date().toISOString(),
     };
 
@@ -688,6 +709,7 @@ app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chu
 
     const resolvedTitle = (title || filename || 'Uploaded Media').trim();
     const resolvedCategory = (category || 'field_work').trim();
+    const resolvedFolder = (req.body.folder || '').trim() || (resolvedCategory === 'academic' ? 'Academic' : resolvedCategory === 'events' ? 'Events' : 'Uploaded Photos');
     const resolvedMime = mimeType || req.file.mimetype || 'application/octet-stream';
     const resolvedCollection = req.body.collection === 'curriculum_paper' ? 'curriculum_paper' : 'senior_docs';
 
@@ -696,11 +718,11 @@ app.post('/api/files/senior-docs/upload-chunk', requireAdmin, upload.single('chu
       title: resolvedTitle,
       description: (description || '').trim(),
       category: resolvedCategory,
-      folder: resolvedCategory === 'academic' ? 'Academic' : resolvedCategory === 'events' ? 'Events' : 'Uploaded Photos',
+      folder: resolvedFolder,
       path: `data:${resolvedMime};base64,${fullBuffer.toString('base64')}`,
       mimeType: resolvedMime,
       filename: filename || 'upload',
-      uploadedBy: req.user.email,
+      uploadedBy: 'Department Admin',
       uploadedAt: new Date().toISOString(),
     };
 
@@ -792,7 +814,7 @@ app.post('/api/files/curriculum/papers/upload', requireAdmin, upload.single('pdf
       category,
       filename: file.originalname,
       path: `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
-      uploadedBy: req.user.email,
+      uploadedBy: 'Department Admin',
       uploadedAt: new Date().toISOString(),
     };
 

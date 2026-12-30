@@ -1242,6 +1242,19 @@ function getCSSHFooter() {
           <p>Email: <a href="mailto:cssh@haramaya.edu.et">cssh@haramaya.edu.et</a></p>
         </section>
         <section>
+          <h3>Department Leadership</h3>
+          <div style="margin-bottom: 1rem;">
+            <strong>Gemechis Olika</strong><br>
+            <span style="font-size: 0.85em; color: rgb(var(--text-secondary));">Head of Tourism & Hotel Management</span>
+          </div>
+          <div>
+            <strong>Dr. Abdibeshir Said Dula</strong><br>
+            <span style="font-size: 0.85em; color: rgb(var(--text-secondary));">Assistant Professor</span><br>
+            <a href="mailto:abdibeshirs@gmail.com">abdibeshirs@gmail.com</a><br>
+            <a class="tabular-nums" href="tel:+251941585877">+251 941 585 877</a>
+          </div>
+        </section>
+        <section>
           <h3>HU links</h3>
           <a href="https://www.haramaya.edu.et/">HU Home</a>
           <a href="https://www.haramaya.edu.et/about/">About</a>
