@@ -1,6 +1,7 @@
 {
-  "buildCommand": "echo 'Using static files from frontend/public'",
-  "outputDirectory": "frontend/public",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/frontend/public/$1" }
+  ]
 }
