@@ -112,6 +112,7 @@ export default function SeniorDocsBank() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('field_work');
+  const [folder, setFolder] = useState('University');
   const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [folderDraft, setFolderDraft] = useState('');
@@ -144,8 +145,8 @@ export default function SeniorDocsBank() {
   const uploadedPhotos = useMemo(() => uploadedAssets.filter(asset => asset.type === 'image'), [uploadedAssets]);
   const lightboxPhotos = useMemo(() => [...localPhotos, ...uploadedPhotos], [localPhotos, uploadedPhotos]);
   const folders = useMemo(
-    () => [...new Set(albumAssets.map(asset => asset.folder))],
-    []
+    () => [...new Set([...albumAssets.map(asset => asset.folder), ...uploadedAssets.map(asset => asset.folder)])],
+    [uploadedAssets]
   );
 
   useEffect(() => {
@@ -211,6 +212,7 @@ export default function SeniorDocsBank() {
           chunkForm.append('title', title);
           chunkForm.append('description', description);
           chunkForm.append('category', category);
+          chunkForm.append('folder', folder);
           chunkForm.append('chunk', chunk, file.name);
           const res = await api.post('/files/senior-docs/upload-chunk', chunkForm);
           if (res.data.complete && res.data.success) {
@@ -223,6 +225,7 @@ export default function SeniorDocsBank() {
         formData.append('title', title);
         formData.append('description', description);
         formData.append('category', category);
+        formData.append('folder', folder);
         const response = await api.post('/files/senior-docs/upload', formData);
         uploadedSuccess = Boolean(response.data.success);
       }
@@ -355,6 +358,17 @@ export default function SeniorDocsBank() {
                 <option value="field_work">Field Work</option><option value="lab_work">Lab Work</option><option value="training">Training</option><option value="events">Events</option><option value="general">General</option>
               </select>
             </label>
+            <label className="label md:col-span-2">Folder
+              <select value={folder} onChange={event => setFolder(event.target.value)} className="input mt-1" disabled={uploading}>
+                <option value="University">University</option>
+                <option value="Jersey Day">Jersey Day</option>
+                <option value="GC Birthday">GC Birthday</option>
+                <option value="Field Trips">Field Trips</option>
+                <option value="Campus Leadership">Campus Leadership</option>
+                <option value="Campus Events">Campus Events</option>
+                <option value="Uploaded Photos">Uploaded Photos</option>
+              </select>
+            </label>
             <label className="label md:col-span-2">Description
               <textarea value={description} onChange={event => setDescription(event.target.value)} rows={3} className="input mt-1 resize-none" disabled={uploading} />
             </label>
@@ -375,15 +389,16 @@ export default function SeniorDocsBank() {
           <h2 className="editorial-title text-2xl">Archives & Albums</h2>
         </div>
         <div className="space-y-4">
-          {folders.map(folder => {
-            const assets = albumAssets.filter(asset => asset.folder === folder);
-            const open = Boolean(openFolders[folder]);
+          {folders.map(folderName => {
+            const assets = [...albumAssets, ...uploadedAssets].filter(asset => asset.folder === folderName);
+            const open = Boolean(openFolders[folderName]);
             const cover = assets.find(asset => asset.type === 'image') || assets[0];
+            if (!cover) return null;
             return (
-              <section key={folder} className="card overflow-hidden">
-                <button type="button" onClick={() => setOpenFolders(current => ({ ...current, [folder]: !current[folder] }))} aria-expanded={open} className="flex w-full items-center gap-4 p-4 text-left hover:bg-surface-sunken sm:p-5">
+              <section key={folderName} className="card overflow-hidden">
+                <button type="button" onClick={() => setOpenFolders(current => ({ ...current, [folderName]: !current[folderName] }))} aria-expanded={open} className="flex w-full items-center gap-4 p-4 text-left hover:bg-surface-sunken sm:p-5">
                   {cover.type === 'image' ? <img src={cover.path} alt="" onError={handleImageError} className="h-20 w-28 rounded-md object-cover object-[50%_25%]" /> : <FileText className="h-10 w-10 text-primary-600" />}
-                  <span className="min-w-0 flex-1"><strong className="block text-lg">{folder}</strong><span className="text-sm text-text-tertiary tabular-nums">{assets.length} items</span></span>
+                  <span className="min-w-0 flex-1"><strong className="block text-lg">{folderName}</strong><span className="text-sm text-text-tertiary tabular-nums">{assets.length} items</span></span>
                   {open ? <Minus className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
                 </button>
                 <div className={`album-expand ${open ? 'album-expand-open' : ''}`} aria-hidden={!open}>

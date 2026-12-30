@@ -1042,6 +1042,87 @@ function updateAuthLabels() {
   document.getElementById('cancelLabel').textContent = t('cancel');
 }
 
+// Show faculty profile modal
+function showFacultyProfile(faculty) {
+  if (faculty === 'abdibeshir') {
+    const modalHTML = `
+      <div id="facultyModal" class="modal" onclick="if(event.target === this) this.remove();">
+        <div class="modal-content" style="max-width: 700px; max-height: 90vh; overflow-y: auto;" onclick="event.stopPropagation();">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0; font-size: 1.75rem;">Dr. Abdibeshir Said Dula</h2>
+            <button onclick="document.getElementById('facultyModal').remove()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">×</button>
+          </div>
+          
+          <div style="display: flex; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap;">
+            <img src="/media/doctor.jpg" alt="Dr. Abdibeshir Said Dula" style="width: 150px; height: 150px; object-fit: cover; border-radius: 8px;" onerror="this.style.display='none'">
+            <div style="flex: 1; min-width: 250px;">
+              <p style="margin: 0.5rem 0;"><strong>Title:</strong> Assistant Professor of Development Studies</p>
+              <p style="margin: 0.5rem 0;"><strong>Thematic Director:</strong> Human and Social Development Researches</p>
+              <p style="margin: 0.5rem 0;"><strong>CEO:</strong> Multiverse Business and Development Solutions PLC</p>
+              <p style="margin: 0.5rem 0;"><strong>Email:</strong> <a href="mailto:abdibeshirs@gmail.com">abdibeshirs@gmail.com</a> | <a href="mailto:abibeshir@multvol.com">abibeshir@multvol.com</a></p>
+              <p style="margin: 0.5rem 0;"><strong>Phone:</strong> <a href="tel:+251941585877">+251 941 585 877</a></p>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1.25rem; color: rgb(var(--primary-600));">Education & Training</h3>
+            <ul style="line-height: 1.8; margin-left: 1.5rem;">
+              <li>PhD in Development Studies (Entrepreneurship and Multidimensional Poverty), Addis Ababa University</li>
+              <li>International TOT in Entrepreneurship and Business Development, NIESBUD, India</li>
+              <li>Credit Seeking PhD Scholarship in Tourism Management (Full Course work), Moi University, Kenya</li>
+              <li>MA in Tourism and Development, Addis Ababa University</li>
+              <li>Higher Diploma Program in Teacher Education, Haramaya University</li>
+              <li>B.Ed in History (Minor Geography), Jimma University</li>
+            </ul>
+          </div>
+
+          <div style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1.25rem; color: rgb(var(--primary-600));">Published Books</h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="padding: 1rem; background: rgb(var(--surface-sunken)); border-radius: 8px;">
+                <strong>"ፍካሬ ትኩረት፡ የዲጂታል ዘመን ማንነት ኋያልነት መበየኛ"</strong>
+                <p style="margin: 0.5rem 0 0 0; color: rgb(var(--text-secondary)); font-size: 0.9rem;">Book on digital age identity and focus (Amharic)</p>
+              </div>
+              <div style="padding: 1rem; background: rgb(var(--surface-sunken)); border-radius: 8px;">
+                <strong>"Architects of the Ummah"</strong>
+                <p style="margin: 0.5rem 0 0 0; color: rgb(var(--text-secondary)); font-size: 0.9rem;">Leadership and community development</p>
+              </div>
+              <div style="padding: 1rem; background: rgb(var(--surface-sunken)); border-radius: 8px;">
+                <strong>Research Articles</strong>
+                <p style="margin: 0.5rem 0 0 0; color: rgb(var(--text-secondary)); font-size: 0.9rem;">Several peer-reviewed publications on development studies</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 1rem; font-size: 1.25rem; color: rgb(var(--primary-600));">Professional Membership</h3>
+            <ul style="line-height: 1.8; margin-left: 1.5rem;">
+              <li>Honorary Member of the International Chamber for Science, Technology and Education</li>
+              <li>Member of Ethiopian Society of Rural Development</li>
+              <li>Member of International African Students and Alumni Forum (ASAF)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  } else if (faculty === 'gemechis') {
+    const modalHTML = `
+      <div id="facultyModal" class="modal" onclick="if(event.target === this) this.remove();">
+        <div class="modal-content" style="max-width: 600px;" onclick="event.stopPropagation();">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0; font-size: 1.75rem;">Gemechis Olika</h2>
+            <button onclick="document.getElementById('facultyModal').remove()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">×</button>
+          </div>
+          <p style="font-size: 1.1rem; margin-bottom: 1rem;"><strong>Head of Tourism & Hotel Management</strong></p>
+          <p style="color: rgb(var(--text-secondary));">Department head overseeing the Tourism & Hotel Management program at Haramaya University.</p>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  }
+}
+
 function toggleAuth() {
   document.getElementById('authModal').classList.toggle('hidden');
   updateAuthLabels();
@@ -1244,11 +1325,11 @@ function getCSSHFooter() {
         <section>
           <h3>Department Leadership</h3>
           <div style="margin-bottom: 1rem;">
-            <strong>Gemechis Olika</strong><br>
+            <a href="#" onclick="showFacultyProfile('gemechis'); return false;" style="text-decoration: none; color: rgb(var(--text-primary)); font-weight: 600;">Gemechis Olika</a><br>
             <span style="font-size: 0.85em; color: rgb(var(--text-secondary));">Head of Tourism & Hotel Management</span>
           </div>
           <div>
-            <strong>Dr. Abdibeshir Said Dula</strong><br>
+            <a href="#" onclick="showFacultyProfile('abdibeshir'); return false;" style="text-decoration: none; color: rgb(var(--text-primary)); font-weight: 600;">Dr. Abdibeshir Said Dula</a><br>
             <span style="font-size: 0.85em; color: rgb(var(--text-secondary));">Assistant Professor</span><br>
             <a href="mailto:abdibeshirs@gmail.com">abdibeshirs@gmail.com</a><br>
             <a class="tabular-nums" href="tel:+251941585877">+251 941 585 877</a>
