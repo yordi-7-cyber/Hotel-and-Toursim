@@ -1317,63 +1317,77 @@ function getCSSHFooter() {
     <footer class="cssh-footer">
       <div class="cssh-footer-grid">
         <section>
-          <h2 class="editorial-title">CSSH · Haramaya University</h2>
-          <p>Haramaya University, College of Social Sciences and Humanities, P.O. Box 138, Dire Dawa, Ethiopia.</p>
-          <p>Office: <a class="tabular-nums" href="tel:+251255530091">+251 255 530 091</a></p>
-          <p>Email: <a href="mailto:cssh@haramaya.edu.et">cssh@haramaya.edu.et</a></p>
+          <h2 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 1rem 0; color: rgb(var(--text-primary));">CSSH · Haramaya University</h2>
+          <p style="margin: 0.5rem 0; line-height: 1.6;">Haramaya University, College of Social Sciences and Humanities, P.O. Box 138, Dire Dawa, Ethiopia.</p>
+          <p style="margin: 0.5rem 0;">Office: <a class="tabular-nums" href="tel:+251255530091" style="color: rgb(var(--primary-600)); text-decoration: none;">+251 255 530 091</a></p>
+          <p style="margin: 0.5rem 0;">Email: <a href="mailto:cssh@haramaya.edu.et" style="color: rgb(var(--primary-600)); text-decoration: none;">cssh@haramaya.edu.et</a></p>
+          
+          <div style="margin-top: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 0.75rem 0; color: rgb(var(--text-primary));">Archives</h3>
+            <select id="archive-month" class="input" style="width: 100%; max-width: 200px;">
+              ${archiveMonths.map((month, index) => `<option value="${month}"${index === 0 ? ' selected' : ''}>${month}</option>`).join('')}
+            </select>
+          </div>
+          
+          <div style="margin-top: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 0.75rem 0; color: rgb(var(--text-primary));">Follow HU</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+              <a href="https://www.facebook.com/HaramayaUniversity/" target="_blank" rel="noreferrer" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Facebook</a>
+              <a href="https://x.com/HaramayaU" target="_blank" rel="noreferrer" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Twitter</a>
+              <a href="https://www.youtube.com/@HaramayaUniversity" target="_blank" rel="noreferrer" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">YouTube</a>
+              <a href="https://www.linkedin.com/school/haramaya-university/" target="_blank" rel="noreferrer" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">LinkedIn</a>
+              <a href="https://www.haramaya.edu.et/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">HU Newsletter</a>
+            </div>
+          </div>
         </section>
+        
         <section>
-          <h3>Department Leadership</h3>
-          <div style="margin-bottom: 1rem;">
-            <a href="#" onclick="showFacultyProfile('gemechis'); return false;" style="text-decoration: none; color: rgb(var(--text-primary)); font-weight: 600;">Gemechis Olika</a><br>
-            <span style="font-size: 0.85em; color: rgb(var(--text-secondary));">Head of Tourism & Hotel Management</span>
+          <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 0.75rem 0; color: rgb(var(--text-primary));">Department Leadership</h3>
+          <div style="margin-bottom: 1.25rem;">
+            <div><a href="#" onclick="showFacultyProfile('gemechis'); return false;" style="color: rgb(var(--primary-600)); text-decoration: none; font-weight: 600; font-size: 0.95rem;">Gemechis Olika</a></div>
+            <div style="font-size: 0.85rem; color: rgb(var(--text-secondary)); margin-top: 0.25rem;">Head of Tourism & Hotel Management</div>
           </div>
           <div>
-            <a href="#" onclick="showFacultyProfile('abdibeshir'); return false;" style="text-decoration: none; color: rgb(var(--text-primary)); font-weight: 600;">Dr. Abdibeshir Said Dula</a><br>
-            <span style="font-size: 0.85em; color: rgb(var(--text-secondary));">Assistant Professor</span><br>
-            <a href="mailto:abdibeshirs@gmail.com">abdibeshirs@gmail.com</a><br>
-            <a class="tabular-nums" href="tel:+251941585877">+251 941 585 877</a>
+            <div><a href="#" onclick="showFacultyProfile('abdibeshir'); return false;" style="color: rgb(var(--primary-600)); text-decoration: none; font-weight: 600; font-size: 0.95rem;">Dr. Abdibeshir Said Dula</a></div>
+            <div style="font-size: 0.85rem; color: rgb(var(--text-secondary)); margin-top: 0.25rem;">Assistant Professor</div>
+            <div style="margin-top: 0.5rem;"><a href="mailto:abdibeshirs@gmail.com" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.85rem;">abdibeshirs@gmail.com</a></div>
+            <div style="margin-top: 0.25rem;"><a class="tabular-nums" href="tel:+251941585877" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.85rem;">+251 941 585 877</a></div>
           </div>
         </section>
+        
         <section>
-          <h3>HU links</h3>
-          <a href="https://www.haramaya.edu.et/">HU Home</a>
-          <a href="https://www.haramaya.edu.et/about/">About</a>
-          <a href="https://www.haramaya.edu.et/academics/">Academics</a>
-          <a href="/department" onclick="navigate('/department'); return false;">Program</a>
-          <a href="https://www.haramaya.edu.et/research/">Research</a>
-          <a href="mailto:cssh@haramaya.edu.et">Contact</a>
+          <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 0.75rem 0; color: rgb(var(--text-primary));">HU Links</h3>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <a href="https://www.haramaya.edu.et/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">HU Home</a>
+            <a href="https://www.haramaya.edu.et/about/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">About</a>
+            <a href="https://www.haramaya.edu.et/academics/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Academics</a>
+            <a href="/department" onclick="navigate('/department'); return false;" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Program</a>
+            <a href="https://www.haramaya.edu.et/research/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Research</a>
+            <a href="mailto:cssh@haramaya.edu.et" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Contact</a>
+          </div>
         </section>
+        
         <section>
-          <h3>Emergency contacts</h3>
-          <span>Student Service: <a class="tabular-nums" href="tel:0255530061">0255 530 061</a></span>
-          <span>Campus Security: <a class="tabular-nums" href="tel:0920400099">0920 400 099</a></span>
-          <span>Health and Clinic: <a class="tabular-nums" href="tel:0255530062">0255 530 062</a></span>
-          <span>Maintenance: <a class="tabular-nums" href="tel:0255530042">0255 530 042</a></span>
+          <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 0.75rem 0; color: rgb(var(--text-primary));">Emergency Contacts</h3>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+            <div>Student Service: <a class="tabular-nums" href="tel:0255530061" style="color: rgb(var(--primary-600)); text-decoration: none;">0255 530 061</a></div>
+            <div>Campus Security: <a class="tabular-nums" href="tel:0920400099" style="color: rgb(var(--primary-600)); text-decoration: none;">0920 400 099</a></div>
+            <div>Health and Clinic: <a class="tabular-nums" href="tel:0255530062" style="color: rgb(var(--primary-600)); text-decoration: none;">0255 530 062</a></div>
+            <div>Maintenance: <a class="tabular-nums" href="tel:0255530042" style="color: rgb(var(--primary-600)); text-decoration: none;">0255 530 042</a></div>
+          </div>
         </section>
+        
         <section>
-          <h3>Resources</h3>
-          <a href="/documents" onclick="navigate('/documents'); return false;">Downloads</a>
-          <a href="https://www.haramaya.edu.et/">Strategic plan</a>
-          <a href="https://www.haramaya.edu.et/">Guideline and policy</a>
-          <a href="ftp://ftp.haramaya.edu.et/">FTP</a>
-        </section>
-        <section>
-          <label for="archive-month">Archives</label>
-          <select id="archive-month" class="input">
-            ${archiveMonths.map((month, index) => `<option value="${month}"${index === 0 ? ' selected' : ''}>${month}</option>`).join('')}
-          </select>
-          <h3 class="follow-heading">Follow HU</h3>
-          <div class="cssh-social-links">
-            <a href="https://www.facebook.com/HaramayaUniversity/" target="_blank" rel="noreferrer">Facebook</a>
-            <a href="https://x.com/HaramayaU" target="_blank" rel="noreferrer">Twitter</a>
-            <a href="https://www.youtube.com/@HaramayaUniversity" target="_blank" rel="noreferrer">YouTube</a>
-            <a href="https://www.linkedin.com/school/haramaya-university/" target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href="https://www.haramaya.edu.et/">HU Newsletter</a>
+          <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 0.75rem 0; color: rgb(var(--text-primary));">Resources</h3>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <a href="/documents" onclick="navigate('/documents'); return false;" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Downloads</a>
+            <a href="https://www.haramaya.edu.et/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Strategic plan</a>
+            <a href="https://www.haramaya.edu.et/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">Guideline and policy</a>
+            <a href="ftp://ftp.haramaya.edu.et/" style="color: rgb(var(--primary-600)); text-decoration: none; font-size: 0.9rem;">FTP</a>
           </div>
         </section>
       </div>
-      <p class="cssh-copyright">Copyright © 2025 HU. All Rights Reserved.</p>
+      <p class="cssh-copyright" style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(var(--border)); font-size: 0.85rem; color: rgb(var(--text-secondary));">Copyright © 2025 HU. All Rights Reserved.</p>
     </footer>
   `;
 }
