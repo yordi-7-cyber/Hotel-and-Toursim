@@ -1387,7 +1387,7 @@ function getCSSHFooter() {
           </div>
         </section>
       </div>
-      <p class="cssh-copyright" style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(var(--border)); font-size: 0.85rem; color: rgb(var(--text-secondary));">Copyright © 2025 HU. All Rights Reserved.</p>
+      <p class="cssh-copyright" style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgb(var(--border)); font-size: 0.85rem; color: rgb(var(--text-secondary));">Copyright © 2026 Haramaya University. All Rights Reserved.</p>
     </footer>
   `;
 }
