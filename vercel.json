@@ -3,12 +3,12 @@
   "services": {
     "backend": {
       "root": "backend",
-      "framework": "express",
+      "runtime": "nodejs20.x",
       "entrypoint": "enhanced-server.js"
     },
     "frontend": {
-      "root": "frontend",
-      "framework": "vite"
+      "root": "frontend/public",
+      "outputDirectory": "."
     }
   },
   "rewrites": [
